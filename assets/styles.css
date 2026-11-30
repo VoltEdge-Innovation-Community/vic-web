@@ -157,11 +157,11 @@ body.modal-open { overflow: hidden; }
   .community { grid-template-columns: 1fr; gap: 24px; padding-top: 40px; padding-bottom: 72px; }
   .community-btn { justify-self: start; }
   .division-row { grid-template-columns: 28px 48px minmax(0, 1fr); gap: 12px; }
-  .footer { grid-template-columns: minmax(0, 1fr) max-content; gap: 16px; padding-left: 16px; padding-right: 16px; }
-  .footer-copy { min-width: 0; }
+  .footer { grid-template-columns: minmax(0, 1fr) max-content; gap: 12px; padding-left: 16px; padding-right: 16px; }
+  .footer-copy { min-width: 0; gap: 2px; }
   .footer-tagline { display: none; }
-  .copyright { font-size: 11px; }
-  .linkedin { min-width: 0; gap: 6px; padding: 8px 10px; font-size: 12px; }
+  .copyright { font-size: 10px; }
+  .linkedin { min-width: 0; gap: 4px; padding: 6px 8px; font-size: 11px; }
   .unlock { padding: 16px; }
   .unlock-panel { max-height: calc(100vh - 32px); padding: 24px 20px; }
 }
