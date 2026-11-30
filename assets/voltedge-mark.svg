@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" shape-rendering="geometricPrecision">
+  <g id="voltedge-logo" fill="#F3BC17" transform="translate(10.5, 17)">
+    <path id="piece-top-left" d="M 555.7,100 L 258,100 C 202.5,100 133,169.4 133,225 L 133,614.9 L 274,423.5 L 274,346 L 432,346 L 432,429.3 L 581.3,220 L 485.1,220 Z" />
+    <path id="piece-top-right" d="M 819.6,100 L 664.7,100 L 552.1,346 L 674,346 L 674,470.3 L 812.5,270 L 717.7,270 Z" />
+    <path id="piece-bottom-right-main" d="M 868,285 L 615.6,577.5 L 649.7,508 L 515,508 L 515,406.7 L 360.9,700 L 445.3,700 L 326,929 L 416.1,836 L 747,836 C 797.1,836 869,772.8 869,719 L 868,285 Z" />
+    <path id="piece-bottom-left-bolt" d="M 273,451 L 180.9,649 L 258.8,649 L 162,864 L 416.6,567.1 L 333.7,568 L 366.8,508 L 274,508 Z" />
+  </g>
+</svg>

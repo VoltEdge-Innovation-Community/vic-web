@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="VoltEdge Innovation Community — driven by volts, defined by vision. A community making technology and STEM accessible through practical learning and open collaboration.">
+  <title>VoltEdge Innovation Community — Driven by Volts, Defined by Vision.</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/voltedge-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#home" data-nav="home" aria-label="VoltEdge Innovation Community — home">
+      <img class="brand-mark" src="assets/voltedge-logo.svg" alt="" width="30" height="34">
+      <span class="brand-word">VOLTEDGE<span class="brand-word-dim"> / VIC</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-link is-active" href="#home" data-nav="home" aria-current="page">Home</a>
+      <span class="nav-rule" aria-hidden="true"></span>
+      <a class="nav-link" href="#about" data-nav="about">About</a>
+    </nav>
+
+    <div class="utility" aria-label="Display controls">
+      <button class="icon-btn" id="soundToggle" type="button" aria-pressed="false" aria-label="Turn sound on" title="Sound off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 5.5v13l-4.6-4H4z"/><path class="sound-wave" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="sound-wave" d="M18 6.5a7.7 7.7 0 0 1 0 11"/><path class="sound-cross" d="M16 9.5l5 5m0-5l-5 5"/></svg>
+      </button>
+      <button class="icon-btn" id="motionToggle" type="button" aria-pressed="false" aria-label="Reduce motion" title="Motion: full">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3m10 0h3"/><path d="M8.5 8.5 12 5l3.5 3.5"/><path d="M8.5 15.5 12 19l3.5-3.5"/><path class="motion-bar" d="M12 8v8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="view view-home is-active" id="home" aria-labelledby="home-title">
+      <div class="hero" id="hero">
+        <div class="hero-copy">
+          <p class="eyebrow reveal" style="--i:0"><span class="eyebrow-line" aria-hidden="true"></span>VOLTEDGE INNOVATION COMMUNITY</p>
+          <h1 class="hero-title reveal" id="home-title" style="--i:1">Driven by Volts,<br><span>Defined by Vision.</span></h1>
+          <p class="hero-intro reveal" style="--i:2">A community making technology and STEM accessible through practical learning, shared knowledge and open collaboration.</p>
+          <div class="hero-actions reveal" style="--i:3">
+            <a class="btn btn-primary" id="applyBtn" href="https://vic-official.pages.dev/apply" target="_blank" rel="noopener noreferrer">
+              <span>Apply for Membership</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+            </a>
+            <button class="btn btn-line" id="unlockEntry" type="button">Already applied? <span>Unlock community</span></button>
+          </div>
+          <p class="apply-note" id="applyNote" aria-live="polite" hidden>Application opened in a new tab. When you have submitted it, confirm below to continue.</p>
+        </div>
+
+        <div class="stage reveal" id="stage" style="--i:2">
+          <div class="stage-frame">
+            <canvas id="chakkarCanvas" aria-label="Interactive 3D Chakkar. Drag to spin it, tap or click to pulse it."></canvas>
+            <div class="stage-vignette" aria-hidden="true"></div>
+          </div>
+          <div class="stage-meta">
+            <span class="mono">001 — THE CHAKKAR</span>
+            <span class="mono stage-hint">DRAG TO SPIN <i></i> TAP TO PULSE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divisions-strip" id="divisionsStrip" aria-label="VIC divisions">
+        <div class="strip-head">
+          <span class="mono">FOUR DIVISIONS</span>
+          <span class="strip-line" aria-hidden="true"></span>
+          <span class="mono">ONE COMMUNITY</span>
+        </div>
+        <div class="strip-grid">
+          <button class="strip-item reveal" style="--i:0" type="button" data-division="ers">
+            <span class="strip-num mono">01</span><span class="strip-code">ERS</span><span class="strip-name">Electronics &amp; Robotic Systems</span>
+          </button>
+          <button class="strip-item reveal" style="--i:1" type="button" data-division="cis">
+            <span class="strip-num mono">02</span><span class="strip-code">CIS</span><span class="strip-name">Computing &amp; Intelligent Sciences</span>
+          </button>
+          <button class="strip-item reveal" style="--i:2" type="button" data-division="ewo">
+            <span class="strip-num mono">03</span><span class="strip-code">EWO</span><span class="strip-name">Events, Workshops &amp; Outreach</span>
+          </button>
+          <button class="strip-item reveal" style="--i:3" type="button" data-division="ooa">
+            <span class="strip-num mono">04</span><span class="strip-code">OOA</span><span class="strip-name">Organizational Operations &amp; Administration</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <span>VoltEdge Innovation Community</span>
+        <span class="footer-mid mono">DRIVEN BY VOLTS, DEFINED BY VISION.</span>
+        <a href="#about" data-nav="about">About VIC</a>
+      </footer>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="view view-about" id="about" aria-labelledby="about-title" hidden>
+      <div class="about-top">
+        <p class="eyebrow reveal" style="--i:0"><span class="eyebrow-line" aria-hidden="true"></span>ABOUT VIC</p>
+        <h2 class="about-title reveal" id="about-title" style="--i:1">Technology, made human.</h2>
+        <p class="about-lead reveal" style="--i:2">VIC is a community initiative that makes technology and STEM more accessible. We learn by doing, share what we build, and open the door for others to join in.</p>
+      </div>
+
+      <div class="stance" aria-label="Mission and vision">
+        <div class="stance-item reveal" style="--i:0">
+          <span class="mono stance-index">01 / MISSION</span>
+          <p>Make practical technology and STEM learning open to anyone curious enough to start.</p>
+        </div>
+        <div class="stance-item reveal" style="--i:1">
+          <span class="mono stance-index">02 / VISION</span>
+          <p>A community where ideas become working things, and knowledge moves freely between people.</p>
+        </div>
+      </div>
+
+      <div class="division-section">
+        <div class="division-visual reveal" style="--i:0">
+          <canvas id="orbCanvas" aria-label="Interactive 3D diagram of the four VIC divisions"></canvas>
+          <span class="mono visual-label">DRAG TO ROTATE</span>
+        </div>
+        <div class="division-list" role="list">
+          <button class="division-row reveal" style="--i:1" type="button" data-division="ers" aria-pressed="false">
+            <span class="mono row-index">01</span>
+            <span class="row-code">ERS</span>
+            <span class="row-body"><span class="row-name">Electronics &amp; Robotic Systems</span><span class="row-desc">Circuits, sensors and things that move.</span></span>
+            <span class="row-dot" aria-hidden="true"></span>
+          </button>
+          <button class="division-row reveal" style="--i:2" type="button" data-division="cis" aria-pressed="false">
+            <span class="mono row-index">02</span>
+            <span class="row-code">CIS</span>
+            <span class="row-body"><span class="row-name">Computing &amp; Intelligent Sciences</span><span class="row-desc">Code, data and systems that think.</span></span>
+            <span class="row-dot" aria-hidden="true"></span>
+          </button>
+          <button class="division-row reveal" style="--i:3" type="button" data-division="ewo" aria-pressed="false">
+            <span class="mono row-index">03</span>
+            <span class="row-code">EWO</span>
+            <span class="row-body"><span class="row-name">Events, Workshops &amp; Outreach</span><span class="row-desc">Gatherings that turn curiosity into skill.</span></span>
+            <span class="row-dot" aria-hidden="true"></span>
+          </button>
+          <button class="division-row reveal" style="--i:4" type="button" data-division="ooa" aria-pressed="false">
+            <span class="mono row-index">04</span>
+            <span class="row-code">OOA</span>
+            <span class="row-body"><span class="row-name">Organizational Operations &amp; Administration</span><span class="row-desc">The steady hands behind the work.</span></span>
+            <span class="row-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="method reveal" style="--i:0">
+        <span class="mono method-label">HOW WE WORK</span>
+        <div class="method-line">
+          <span>Peer learning</span><i aria-hidden="true"></i>
+          <span>Practical implementation</span><i aria-hidden="true"></i>
+          <span>Innovation</span><i aria-hidden="true"></i>
+          <span>Collaboration</span>
+        </div>
+      </div>
+
+      <div class="card-section reveal" style="--i:0">
+        <div class="card-copy">
+          <span class="mono">THE VIC CARD</span>
+          <h3>Two steps. One community.</h3>
+          <p>Apply for membership first. Then run the Chakkar to open community access.</p>
+          <button class="btn btn-line" id="cardUnlock" type="button">Start the unlock <span aria-hidden="true">→</span></button>
+        </div>
+        <figure class="card-preview">
+          <img src="assets/vic.jpg" alt="VIC membership application and community card" loading="lazy" width="1536" height="864">
+          <div class="card-lock">
+            <span class="lock-glyph" aria-hidden="true"></span>
+            <span class="mono">COMMUNITY SIDE UNLOCKS AFTER THE CHAKKAR</span>
+            <button type="button" id="cardUnlockOverlay">Run the Chakkar →</button>
+          </div>
+        </figure>
+      </div>
+
+      <footer class="footer">
+        <span>VoltEdge Innovation Community</span>
+        <span class="footer-mid mono">DRIVEN BY VOLTS, DEFINED BY VISION.</span>
+        <a href="#home" data-nav="home">Back home</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- UNLOCK EXPERIENCE -->
+  <div class="unlock" id="unlock" hidden>
+    <div class="unlock-backdrop" data-close-unlock></div>
+    <div class="unlock-panel" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+      <button class="unlock-close" type="button" data-close-unlock aria-label="Close unlock experience">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <!-- STEP 1 -->
+      <div class="unlock-step" data-step="confirm">
+        <span class="mono step-kicker">STEP 01 / APPLICATION</span>
+        <h2 id="unlockTitle">Start with the application.</h2>
+        <p class="step-copy">Membership begins at the official VIC application page. Open it, submit your details, then come back and confirm.</p>
+        <a class="btn btn-primary" id="modalApplyBtn" href="https://vic-official.pages.dev/apply" target="_blank" rel="noopener noreferrer">
+          <span>Apply for Membership</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </a>
+        <div class="confirm-block">
+          <button class="confirm-btn" id="confirmApplied" type="button"><span aria-hidden="true">✓</span> I have submitted my application</button>
+          <p class="fineprint">This is your own confirmation. Nothing is checked or verified here, and it does not mean membership has been approved.</p>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="unlock-step" data-step="play" hidden>
+        <span class="mono step-kicker">STEP 02 / THE CHAKKAR</span>
+        <h2>Catch the pulse.</h2>
+        <p class="step-copy">Tap the Chakkar when the ring flashes. Four beats to open the community.</p>
+        <div class="mini-stage">
+          <canvas id="unlockCanvas" aria-label="Interactive 3D Chakkar rhythm challenge"></canvas>
+          <div class="pulse-readout mono" id="pulseReadout" aria-live="polite">LISTEN FOR THE PULSE</div>
+        </div>
+        <div class="beat-dots" id="beatDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <p class="fineprint">Sound is optional — use the speaker control in the top bar. Missing a beat just starts the count again.</p>
+        <button class="text-btn" id="backToConfirm" type="button">← Back to application step</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="unlock-step" data-step="done" hidden>
+        <span class="mono step-kicker">STEP 03 / ACCESS</span>
+        <h2>Community access is open.</h2>
+        <p class="step-copy">Your VIC card, ready to go. Membership decisions remain with VIC.</p>
+        <figure class="unlock-card">
+          <img src="assets/vic.jpg" alt="VIC membership application and community card" width="1536" height="864">
+        </figure>
+        <a class="btn btn-primary join-btn" id="joinBtn" href="https://joinvicserver.pages.dev" target="_blank" rel="noopener noreferrer">
+          <span>Join VIC Community</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </a>
+        <p class="fineprint">You can reopen this anytime from “Already applied?” on the home page.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

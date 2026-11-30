@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 737 830" width="737" height="830" fill="none" shape-rendering="geometricPrecision">
+  <g id="voltedge-logo" fill="#F3BC17">
+    <!-- Top-Left Shield Piece -->
+    <path id="piece-top-left" d="M 422.7,1 L 125,1 C 69.5,1 0,70.4 0,126 L 0,515.9 L 141,324.5 L 141,247 L 299,247 L 299,330.3 L 448.3,121 L 352.1,121 Z" />
+    <!-- Top-Right Angular Shard -->
+    <path id="piece-top-right" d="M 686.6,1 L 531.7,1 L 419.1,247 L 541,247 L 541,371.3 L 679.5,171 L 584.7,171 Z" />
+    <!-- Bottom-Right Main Combat Body -->
+    <path id="piece-bottom-right-main" d="M 735,186 L 482.6,478.5 L 516.7,409 L 382,409 L 382,307.7 L 227.9,601 L 312.3,601 L 193,830 L 283.1,737 L 614,737 C 664.1,737 736,673.8 736,620 L 735,186 Z" />
+    <!-- Bottom-Left Outer Lightning Bolt -->
+    <path id="piece-bottom-left-bolt" d="M 140,352 L 47.9,550 L 125.8,550 L 29,765 L 283.6,468.1 L 200.7,469 L 233.8,409 L 141,409 Z" />
+  </g>
+</svg>
