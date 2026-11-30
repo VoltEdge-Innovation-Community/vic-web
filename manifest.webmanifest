@@ -1,0 +1,13 @@
+{
+  "name": "VoltEdge Innovation Community",
+  "short_name": "VIC",
+  "description": "An emerging, student-driven technology and STEM community built around peer-to-peer learning, collaboration, practical exploration and knowledge sharing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    { "src": "/assets/voltedge-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/voltedge-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

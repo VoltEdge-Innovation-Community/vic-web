@@ -12,7 +12,7 @@ Founded in 2026.
 A simple two-section site: **Home** and **About**.
 
 - **Home** introduces VIC, shows a live 24-hour timeline that follows your device clock, has a More details button to About, and links to the VIC Discord server.
-- **About** explains VIC, the mission, the four divisions and competition-ready work.
+- **About VIC** explains VIC, the mission, the four divisions and competition-ready work.
 - The clock is 12-hour AM/PM in Consolas, shows a small VIC lightning marker and places the device timezone on the right.
 - The footer has a one-line copyright with all rights reserved, tagline, founded year and a right-side LinkedIn button.
 - No games, no hidden toggles, no visible scrollbars.
@@ -37,6 +37,10 @@ A simple two-section site: **Home** and **About**.
 ## Community
 
 **Join our community → Open Discord:** `https://joinvicserver.pages.dev`
+
+## SEO
+
+Canonical URL, index/follow robots meta, Open Graph/Twitter metadata, JSON-LD Organization, `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, `_headers`. Sitemap URL: `https://vic.relybal.com/sitemap.xml`.
 
 ## License
 

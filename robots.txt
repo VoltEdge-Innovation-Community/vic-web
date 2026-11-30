@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vic.relybal.com/sitemap.xml
