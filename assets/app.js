@@ -49,38 +49,4 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-/* membership: apply first, then explicit confirmation. No verification. */
-
-const applyBtn = document.getElementById('applyBtn');
-const applyNote = document.getElementById('applyNote');
-const alreadyApplied = document.getElementById('alreadyApplied');
-const unlockEl = document.getElementById('unlock');
-const confirmApplied = document.getElementById('confirmApplied');
-const unlockDone = document.getElementById('unlockDone');
-let lastFocused = null;
-
-applyBtn.addEventListener('click', () => {
-  sessionStorage.setItem('vic-applied-intent', '1');
-  applyNote.hidden = false;
-});
-
-alreadyApplied.addEventListener('click', () => {
-  lastFocused = document.activeElement;
-  unlockEl.hidden = false;
-  document.body.classList.add('modal-open');
-  unlockDone.hidden = sessionStorage.getItem('vic-confirmed') !== '1';
-  document.querySelector('.unlock-close').focus();
-});
-
-function closeUnlock() {
-  unlockEl.hidden = true;
-  document.body.classList.remove('modal-open');
-  lastFocused?.focus?.();
-}
-document.querySelectorAll('[data-close-unlock]').forEach((el) => el.addEventListener('click', closeUnlock));
-document.addEventListener('keydown', (event) => { if (!unlockEl.hidden && event.key === 'Escape') closeUnlock(); });
-
-confirmApplied.addEventListener('click', () => {
-  sessionStorage.setItem('vic-confirmed', '1');
-  unlockDone.hidden = false;
-});
+/* community access is a direct link to the VIC Discord server */

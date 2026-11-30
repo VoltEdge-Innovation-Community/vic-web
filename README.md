@@ -26,7 +26,7 @@ Then open <http://localhost:8000>.
 
 Two navigation sections only: **Home** and **About**.
 
-- **Home** introduces VIC, shows a live device-time timeline and the Apply for Membership action.
+- **Home** introduces VIC, shows a live device-time timeline and a direct Join VIC Community on Discord action.
 - **About** contains the VoltEdge Innovation Community description, mission, four divisions, competition-ready wording, tagline and founded year.
 - Footer has copyright, founded year, tagline and a LinkedIn link to `https://www.linkedin.com/company/voltedgeic/` opening in a new tab.
 
@@ -36,13 +36,9 @@ No checkers game, no Chakkar, no 3D, no sound control, no motion control, no vis
 
 A 24-hour track from 00:00 to 24:00 follows the visitor's device clock. Current time is shown in mono, tabular figures and a small VIC lightning marker sits at the current position. Updates every second.
 
-## Membership flow
+## Community access
 
-1. **Apply** — Apply for Membership opens `https://vic-official.pages.dev/apply` in a new tab.
-2. **Confirm** — Already applied? Confirm opens a dialog. The visitor confirms they submitted it. This is self-confirmation only. Nothing is checked and it does not mean membership has been approved.
-3. **Access** — only then does Join VIC Community appear, linking to `https://joinvicserver.pages.dev`.
-
-The community link is not in navigation or footer. Confirmation state is held in `sessionStorage` for the session.
+**Join VIC Community on Discord** opens the VIC Discord community at `https://joinvicserver.pages.dev` in a new tab. No application page and no extra confirmation step.
 
 ## Content
 
