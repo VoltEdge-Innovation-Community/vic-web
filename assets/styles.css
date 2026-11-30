@@ -68,7 +68,7 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 
 /* live device-time timeline */
 .timeline { padding-bottom: 64px; }
-.clock { color: var(--accent); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.clock { color: var(--accent); font-size: clamp(22px, 3vw, 28px); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .time-track { position: relative; height: 2px; background: var(--hairline-strong); margin: 32px 0 12px; }
 .time-marker { position: absolute; top: 50%; left: 0; width: 16px; height: 16px; transform: translate(-50%, -50%); display: grid; place-items: center; }
 .time-marker img { width: 14px; height: 14px; display: block; }

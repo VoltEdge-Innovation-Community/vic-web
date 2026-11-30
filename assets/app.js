@@ -42,8 +42,11 @@ const markerEl = document.getElementById('timeMarker');
 function updateClock() {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
-  clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  const seconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+  const hours = now.getHours();
+  const hour12 = hours % 12 || 12;
+  const ampm = hours < 12 ? 'AM' : 'PM';
+  clockEl.textContent = `${hour12}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${ampm}`;
+  const seconds = hours * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
   markerEl.style.left = `${(seconds / 86400) * 100}%`;
 }
 updateClock();

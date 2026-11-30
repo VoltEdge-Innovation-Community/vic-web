@@ -34,7 +34,7 @@ No checkers game, no Chakkar, no 3D, no sound control, no motion control, no vis
 
 ## Live timeline
 
-A 24-hour track from 00:00 to 24:00 follows the visitor's device clock. Current time is shown in mono, tabular figures and a small VIC lightning marker sits at the current position. Updates every second.
+A 24-hour track from 00:00 to 24:00 follows the visitor's device clock. Current time is shown in mono, tabular figures as 12-hour AM/PM, and a small VIC lightning marker sits at the current position. Updates every second.
 
 ## Community access
 
