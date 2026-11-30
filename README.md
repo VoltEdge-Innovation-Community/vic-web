@@ -11,16 +11,16 @@ Founded in 2026.
 
 A simple two-section site: **Home** and **About**.
 
-- **Home** introduces VIC, shows a live 24-hour timeline that follows your device clock, and links straight to the VIC Discord server.
+- **Home** introduces VIC, shows a live 24-hour timeline that follows your device clock, has a More details button to About, and links to the VIC Discord server.
 - **About** explains VIC, the mission, the four divisions and competition-ready work.
-- The clock is 12-hour AM/PM in mono, updates every second and shows a small VIC lightning marker.
+- The clock is 12-hour AM/PM in Consolas, updates every second, shows a small VIC lightning marker and places the device timezone on the right.
 - The footer has copyright, tagline, founded year and a LinkedIn link.
 - No games, no hidden toggles, no visible scrollbars.
 
 ## Interactive elements
 
 - **Home / About** navigation. Browser back and forward work.
-- **Join VIC Community on Discord** opens `https://joinvicserver.pages.dev` in a new tab. No application page, no confirmation step.
+- **Join our community** opens a short confirmation; **Open Discord** then opens `https://joinvicserver.pages.dev` in a new tab. No application page.
 - **LinkedIn** opens `https://www.linkedin.com/company/voltedgeic/` in a new tab.
 - The live timeline needs no input; it reads the device time.
 - `prefers-reduced-motion` is respected automatically.
@@ -36,7 +36,7 @@ A simple two-section site: **Home** and **About**.
 
 ## Community
 
-**Join VIC Community on Discord:** `https://joinvicserver.pages.dev`
+**Join our community → Open Discord:** `https://joinvicserver.pages.dev`
 
 ## License
 

@@ -63,4 +63,25 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-/* community access is a direct link to the VIC Discord server */
+/* community access: confirm before opening Discord */
+
+const communityBtn = document.getElementById('joinCommunity');
+const communityConfirm = document.getElementById('communityConfirm');
+const openDiscord = document.getElementById('openDiscord');
+let lastCommunityFocus = null;
+
+communityBtn?.addEventListener('click', () => {
+  lastCommunityFocus = document.activeElement;
+  communityConfirm.hidden = false;
+  document.body.classList.add('modal-open');
+  document.querySelector('.confirm-close')?.focus();
+});
+
+function closeCommunity() {
+  communityConfirm.hidden = true;
+  document.body.classList.remove('modal-open');
+  lastCommunityFocus?.focus?.();
+}
+document.querySelectorAll('[data-close-community]').forEach((el) => el.addEventListener('click', closeCommunity));
+openDiscord?.addEventListener('click', closeCommunity);
+document.addEventListener('keydown', (event) => { if (!communityConfirm.hidden && event.key === 'Escape') closeCommunity(); });
