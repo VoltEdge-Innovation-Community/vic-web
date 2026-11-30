@@ -160,7 +160,7 @@ body.modal-open { overflow: hidden; }
   .footer { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-left: 16px; padding-right: 16px; padding-bottom: 32px; }
   .footer-copy { min-width: 0; gap: 4px; }
   .footer-tagline { display: block; }
-  .copyright { white-space: normal; font-size: 13px; }
+  .copyright { white-space: nowrap; font-size: 12px; }
   .linkedin { min-width: 0; width: auto; gap: 8px; padding: 10px 12px; font-size: 13px; }
   .unlock { padding: 16px; }
   .unlock-panel { max-height: calc(100vh - 32px); padding: 24px 20px; }
