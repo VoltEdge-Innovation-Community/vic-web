@@ -52,7 +52,7 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 .eyebrow { margin: 0 0 24px; color: var(--secondary); font-size: 14px; }
 .lead { color: var(--secondary); font-size: 18px; line-height: 28px; max-width: 36rem; margin-bottom: 24px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-.section-note { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.section-note { color: var(--muted); font-size: 13px; margin: 16px 0 0; text-align: center; }
 
 /* buttons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -68,7 +68,7 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 .intro { padding-top: calc(var(--bar) + 96px); padding-bottom: 64px; }
 
 /* live device-time timeline */
-.timeline { padding-bottom: 64px; }
+.timeline { padding-bottom: 64px; text-align: center; }
 .time-zone { display: block; text-align: center; color: var(--secondary); margin-bottom: 16px; font-size: 13px; }
 .time-readout { display: flex; justify-content: center; margin: 24px 0 20px; }
 .clock { color: var(--accent); font-family: Consolas, "IBM Plex Mono", monospace; font-size: clamp(32px, 5vw, 52px); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; text-align: center; }
@@ -127,7 +127,11 @@ body.modal-open { overflow: hidden; }
   h1 { font-size: clamp(36px, 9vw, 44px); }
   .lead { font-size: 16px; line-height: 24px; }
   .actions { flex-direction: column; align-items: stretch; }
-  .timeline { padding-bottom: 48px; }
+  .timeline { padding-bottom: 48px; text-align: center; }
+  .time-zone, .time-readout, .clock, .time-track, .time-labels { width: 100%; }
+  .time-readout { justify-content: center; }
+  .time-labels { justify-content: space-between; }
+  .section-note { text-align: center; }
   .about-divisions, .about-body { padding-bottom: 48px; }
   .division-row { grid-template-columns: 28px 48px minmax(0, 1fr); gap: 12px; }
   .footer { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
