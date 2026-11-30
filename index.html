@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0d10">
-  <meta name="description" content="VoltEdge Innovation Community — driven by volts, defined by vision. A community making technology and STEM accessible through practical learning and open collaboration.">
+  <meta name="description" content="VoltEdge Innovation Community — an emerging, student-driven technology and STEM community built around peer-to-peer learning, collaboration, practical exploration and knowledge sharing.">
   <title>VoltEdge Innovation Community — Driven by Volts, Defined by Vision.</title>
 
   <link rel="icon" type="image/svg+xml" href="assets/voltedge-mark.svg">
@@ -12,7 +12,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 </head>
 <body>
   <header class="topbar">
@@ -35,12 +34,12 @@
       <div class="wrap intro">
         <p class="eyebrow">VoltEdge Innovation Community</p>
         <h1 id="home-title">Driven by Volts,<br>Defined by Vision.</h1>
-        <p class="lead">A community making technology and STEM accessible through practical learning, shared knowledge and open collaboration.</p>
+        <p class="lead">An emerging, student-driven technology and STEM community built around peer-to-peer learning, collaboration, practical exploration and knowledge sharing.</p>
         <div class="actions">
           <a class="btn btn-primary" id="applyBtn" href="https://vic-official.pages.dev/apply" target="_blank" rel="noopener noreferrer">Apply for Membership</a>
-          <button class="btn btn-secondary" id="playCheckers" type="button">Play checkers</button>
+          <button class="btn btn-secondary" id="alreadyApplied" type="button">Already applied? Confirm</button>
         </div>
-        <p class="apply-note" id="applyNote" aria-live="polite" hidden>Application opened in a new tab. When you have submitted it, open the unlock from the checkers section.</p>
+        <p class="apply-note" id="applyNote" aria-live="polite" hidden>Application opened in a new tab. When you have submitted it, confirm here.</p>
       </div>
 
       <section class="wrap timeline" aria-labelledby="timeline-title">
@@ -56,119 +55,61 @@
         </div>
         <p class="section-note">Your device time, updated every second</p>
       </section>
-
-      <section class="wrap checkers-section" id="checkers" aria-labelledby="checkers-title">
-        <div class="section-head">
-          <h2 id="checkers-title">Checkers</h2>
-          <span class="mono">Play White</span>
-        </div>
-        <p class="section-copy">Tap one of your pieces, then a lit square. Win against Black to open community access after applying.</p>
-        <div class="board-frame">
-          <canvas id="gameCanvas" aria-label="3D checkers board. Tap one of your pieces, then a highlighted square to move. Drag to orbit."></canvas>
-        </div>
-        <div class="game-ui" id="heroGameUI" aria-label="Checkers game"></div>
-        <button class="text-btn unlock-entry" id="unlockEntry" type="button">Already applied? Unlock community</button>
-      </section>
-
-      <section class="wrap divisions" aria-label="VIC divisions">
-        <div class="section-head">
-          <h2>Four divisions</h2>
-          <span class="mono">One community</span>
-        </div>
-        <div class="division-grid">
-          <div class="division-item"><span class="mono">01</span><strong>ERS</strong><span>Electronics &amp; Robotic Systems</span></div>
-          <div class="division-item"><span class="mono">02</span><strong>CIS</strong><span>Computing &amp; Intelligent Sciences</span></div>
-          <div class="division-item"><span class="mono">03</span><strong>EWO</strong><span>Events, Workshops &amp; Outreach</span></div>
-          <div class="division-item"><span class="mono">04</span><strong>OOA</strong><span>Organizational Operations &amp; Administration</span></div>
-        </div>
-      </section>
-
-      <footer class="footer wrap">
-        <span>VoltEdge Innovation Community</span>
-        <span class="mono">Driven by Volts, Defined by Vision.</span>
-        <a href="#about" data-nav="about">About VIC</a>
-      </footer>
     </section>
 
     <!-- ABOUT -->
     <section class="view view-about" id="about" aria-labelledby="about-title" hidden>
       <div class="wrap about-intro">
         <p class="eyebrow">About VIC</p>
-        <h2 id="about-title">A community for practical technology</h2>
-        <p class="lead">VIC is a community initiative that makes technology and STEM more accessible. We learn by doing, share what we build and open the door for others to join in.</p>
-      </div>
-
-      <div class="wrap stance">
-        <div class="stance-item"><span class="mono">Mission</span><p>Make practical technology and STEM learning open to anyone curious enough to start.</p></div>
-        <div class="stance-item"><span class="mono">Vision</span><p>A community where ideas become working things and knowledge moves freely between people.</p></div>
+        <h1 id="about-title">About VoltEdge Innovation Community</h1>
+        <p class="lead">VoltEdge Innovation Community (VIC) is an emerging, student-driven technology and STEM community built around peer-to-peer learning, collaboration, practical exploration and knowledge sharing.</p>
+        <p>We aim to bring together individuals with shared interests in technology, science and innovation, creating an environment where students can connect, learn from one another, exchange ideas, share knowledge and explore new opportunities.</p>
       </div>
 
       <section class="wrap about-divisions" aria-label="VIC divisions">
-        <div class="section-head"><h2>Divisions</h2><span class="mono">Four groups</span></div>
+        <h2>Our activities are organised across four divisions</h2>
         <div class="division-list">
-          <div class="division-row"><span class="mono">01</span><strong>ERS</strong><span><b>Electronics &amp; Robotic Systems</b><small>Circuits, sensors and things that move.</small></span></div>
-          <div class="division-row"><span class="mono">02</span><strong>CIS</strong><span><b>Computing &amp; Intelligent Sciences</b><small>Code, data and systems that think.</small></span></div>
-          <div class="division-row"><span class="mono">03</span><strong>EWO</strong><span><b>Events, Workshops &amp; Outreach</b><small>Gatherings that turn curiosity into skill.</small></span></div>
-          <div class="division-row"><span class="mono">04</span><strong>OOA</strong><span><b>Organizational Operations &amp; Administration</b><small>The steady hands behind the work.</small></span></div>
+          <div class="division-row"><span class="mono">01</span><strong>ERS</strong><span>Electronics &amp; Robotic Systems</span></div>
+          <div class="division-row"><span class="mono">02</span><strong>CIS</strong><span>Computing &amp; Intelligent Sciences</span></div>
+          <div class="division-row"><span class="mono">03</span><strong>EWO</strong><span>Events, Workshops &amp; Outreach</span></div>
+          <div class="division-row"><span class="mono">04</span><strong>OOA</strong><span>Organizational Operations &amp; Administration</span></div>
         </div>
-        <p class="section-note">Peer learning · Practical implementation · Innovation · Collaboration</p>
       </section>
 
-      <section class="wrap card-section" aria-labelledby="card-title">
-        <div class="section-head"><h2 id="card-title">The VIC card</h2><span class="mono">Two steps</span></div>
-        <p class="section-copy">Apply for membership first, then win a game of checkers to open community access.</p>
-        <figure class="card-preview">
-          <img src="assets/vic.jpg" alt="VIC membership application and community card" loading="lazy" width="1536" height="864">
-          <div class="card-lock">
-            <span class="mono">Community side opens after the match</span>
-            <button type="button" id="cardUnlock">Play the match</button>
-          </div>
-        </figure>
+      <section class="wrap about-body">
+        <p>We also aim to guide and prepare students to develop practical skills, form competition-ready teams and work towards participating in robotics competitions, hackathons and other technical challenges at institutional, regional, state, national and international levels.</p>
+        <p><strong>Our mission is to make technology and STEM more accessible through peer learning, practical education, collaboration and community-driven innovation.</strong></p>
+        <p class="tagline">Driven by Volts, Defined by Vision.</p>
+        <p class="founded">Founded in 2026</p>
       </section>
-
-      <footer class="footer wrap">
-        <span>VoltEdge Innovation Community</span>
-        <span class="mono">Driven by Volts, Defined by Vision.</span>
-        <a href="#home" data-nav="home">Back home</a>
-      </footer>
     </section>
   </main>
 
-  <!-- UNLOCK -->
+  <footer class="footer wrap">
+    <div class="footer-copy">
+      <span>© 2026 VoltEdge Innovation Community</span>
+      <span class="footer-tagline">Driven by Volts, Defined by Vision.</span>
+      <span>Founded in 2026</span>
+    </div>
+    <a class="linkedin" href="https://www.linkedin.com/company/voltedgeic/" target="_blank" rel="noopener noreferrer" aria-label="VoltEdge Innovation Community on LinkedIn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.98 3.5A2.5 2.5 0 1 0 4.98 8.5a2.5 2.5 0 0 0 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95C20.4 8.75 21 10.55 21 13.15V21h-4v-6.8c0-1.62-.03-3.7-2.25-3.7-2.25 0-2.6 1.76-2.6 3.58V21H9z"/></svg>
+    </a>
+  </footer>
+
+  <!-- APPLICATION CONFIRMATION -->
   <div class="unlock" id="unlock" hidden>
     <div class="unlock-backdrop" data-close-unlock></div>
     <div class="unlock-panel" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
       <button class="unlock-close" type="button" data-close-unlock aria-label="Close">×</button>
-
-      <div class="unlock-step" data-step="confirm">
-        <span class="mono step-kicker">Step 01 / Application</span>
-        <h2 id="unlockTitle">Start with the application</h2>
-        <p class="step-copy">Membership begins at the official VIC application page. Open it, submit your details, then come back and confirm.</p>
-        <a class="btn btn-primary" id="modalApplyBtn" href="https://vic-official.pages.dev/apply" target="_blank" rel="noopener noreferrer">Apply for Membership</a>
-        <div class="confirm-block">
-          <button class="confirm-btn" id="confirmApplied" type="button">I have submitted my application</button>
-          <p class="fineprint">This is your own confirmation. Nothing is checked here, and it does not mean membership has been approved.</p>
-        </div>
+      <span class="mono step-kicker">Application</span>
+      <h2 id="unlockTitle">Confirm your application</h2>
+      <p class="step-copy">Membership begins at the official VIC application page. If you have submitted it, confirm here. This is your own confirmation; nothing is checked and it does not mean membership has been approved.</p>
+      <div class="confirm-block">
+        <button class="confirm-btn" id="confirmApplied" type="button">I have submitted my application</button>
       </div>
-
-      <div class="unlock-step" data-step="play" hidden>
-        <span class="mono step-kicker">Step 02 / Checkers</span>
-        <h2>Win against Black</h2>
-        <p class="step-copy">Tap one of your pieces, then a lit square.</p>
-        <div class="unlock-game">
-          <canvas id="unlockCanvas" aria-label="3D checkers match against Black"></canvas>
-          <div class="game-ui" id="unlockGameUI"></div>
-        </div>
-        <button class="text-btn" id="backToConfirm" type="button">Back to application step</button>
-      </div>
-
-      <div class="unlock-step" data-step="done" hidden>
-        <span class="mono step-kicker">Step 03 / Access</span>
-        <h2>Community access is open</h2>
-        <p class="step-copy">Your VIC card, ready to go. Membership decisions remain with VIC.</p>
-        <figure class="unlock-card"><img src="assets/vic.jpg" alt="VIC membership application and community card" width="1536" height="864"></figure>
+      <div class="unlock-step" data-step="done" id="unlockDone" hidden>
+        <p class="step-copy">You can now go to the community. Membership decisions remain with VIC.</p>
         <a class="btn btn-primary join-btn" id="joinBtn" href="https://joinvicserver.pages.dev" target="_blank" rel="noopener noreferrer">Join VIC Community</a>
-        <p class="fineprint">You can reopen this from Already applied in the checkers section.</p>
       </div>
     </div>
   </div>
