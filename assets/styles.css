@@ -69,9 +69,9 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 
 /* live device-time timeline */
 .timeline { padding-bottom: 64px; text-align: center; }
-.time-zone { display: inline-block; color: var(--secondary); margin: 0; font-size: 13px; line-height: 1; text-align: right; }
+.time-zone { display: inline-block; color: var(--secondary); margin: 0; font-size: 14px; line-height: 1; text-align: right; white-space: nowrap; }
 .time-readout { display: flex; align-items: baseline; justify-content: center; gap: 8px; width: 100%; margin: 24px 0 20px; }
-.clock { color: var(--accent); font-family: Consolas, "IBM Plex Mono", monospace; font-size: clamp(28px, 4.2vw, 44px); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; text-align: center; }
+.clock { color: var(--accent); font-family: Consolas, "IBM Plex Mono", monospace; font-size: clamp(32px, 9vw, 64px); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; text-align: center; white-space: nowrap; }
 .time-track { position: relative; height: 2px; background: var(--hairline-strong); margin: 24px 0 12px; }
 .time-marker { position: absolute; top: 50%; left: 0; width: 16px; height: 16px; transform: translate(-50%, -50%); display: grid; place-items: center; }
 .time-marker img { width: 14px; height: 14px; display: block; }
