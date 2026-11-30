@@ -82,8 +82,9 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 
 /* community */
 .community { padding-top: 32px; padding-bottom: 80px; border-top: 1px solid var(--hairline); }
-.community .section-head { margin-bottom: 12px; }
+.community .section-head { margin-bottom: 16px; }
 .section-copy { color: var(--secondary); font-size: 14px; margin-bottom: 24px; }
+.community .section-copy { margin-bottom: 32px; }
 
 /* about */
 .about-intro { padding-top: calc(var(--bar) + 96px); padding-bottom: 48px; }

@@ -13,7 +13,7 @@ A simple two-section site: **Home** and **About**.
 
 - **Home** introduces VIC, shows a live 24-hour timeline that follows your device clock, has a More details button to About, and links to the VIC Discord server.
 - **About** explains VIC, the mission, the four divisions and competition-ready work.
-- The clock is 12-hour AM/PM in Consolas, updates every second, shows a small VIC lightning marker and places the device timezone on the right.
+- The clock is 12-hour AM/PM in Consolas, shows a small VIC lightning marker and places the device timezone on the right.
 - The footer has copyright, tagline, founded year and a LinkedIn link.
 - No games, no hidden toggles, no visible scrollbars.
 
