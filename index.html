@@ -43,30 +43,30 @@
     <!-- HOME -->
     <section class="view view-home is-active" id="home" aria-labelledby="home-title">
       <div class="hero" id="hero">
-        <div class="hero-copy">
-          <p class="eyebrow reveal" style="--i:0"><span class="eyebrow-line" aria-hidden="true"></span>VOLTEDGE INNOVATION COMMUNITY</p>
-          <h1 class="hero-title reveal" id="home-title" style="--i:1">Driven by Volts,<br><span>Defined by Vision.</span></h1>
-          <p class="hero-intro reveal" style="--i:2">A community making technology and STEM accessible through practical learning, shared knowledge and open collaboration.</p>
-          <div class="hero-actions reveal" style="--i:3">
-            <a class="btn btn-primary" id="applyBtn" href="https://vic-official.pages.dev/apply" target="_blank" rel="noopener noreferrer">
-              <span>Apply for Membership</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
-            </a>
-            <button class="btn btn-line" id="unlockEntry" type="button">Already applied? <span>Unlock community</span></button>
-          </div>
-          <p class="apply-note" id="applyNote" aria-live="polite" hidden>Application opened in a new tab. When you have submitted it, confirm below to continue.</p>
+        <div class="hero-stage">
+          <canvas id="gameCanvas" aria-label="Interactive 3D checkers board. Tap one of your pieces, then tap a highlighted square to move."></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
         </div>
 
-        <div class="stage reveal" id="stage" style="--i:2">
-          <div class="stage-frame">
-            <canvas id="chakkarCanvas" aria-label="Interactive 3D Chakkar. Drag to spin it, tap or click to pulse it."></canvas>
-            <div class="stage-vignette" aria-hidden="true"></div>
+        <div class="hero-overlay">
+          <div class="hero-copy">
+            <p class="eyebrow reveal" style="--i:0"><span class="eyebrow-line" aria-hidden="true"></span>VOLTEDGE INNOVATION COMMUNITY</p>
+            <h1 class="hero-title reveal" id="home-title" style="--i:1">Driven by Volts,<br><span>Defined by Vision.</span></h1>
+            <p class="hero-intro reveal" style="--i:2">A community making technology and STEM accessible through practical learning, shared knowledge and open collaboration.</p>
+            <div class="hero-actions reveal" style="--i:3">
+              <a class="btn btn-primary" id="applyBtn" href="https://vic-official.pages.dev/apply" target="_blank" rel="noopener noreferrer">
+                <span>Apply for Membership</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+              </a>
+              <button class="btn btn-line" id="unlockEntry" type="button">Already applied? <span>Unlock community</span></button>
+            </div>
+            <p class="apply-note" id="applyNote" aria-live="polite" hidden>Application opened in a new tab. When you have submitted it, confirm below to continue.</p>
           </div>
-          <div class="stage-meta">
-            <span class="mono">001 — THE CHAKKAR</span>
-            <span class="mono stage-hint">DRAG TO SPIN <i></i> TAP TO PULSE</span>
-          </div>
+
+          <div class="game-ui reveal" id="heroGameUI" style="--i:3" aria-label="Checkers game"></div>
         </div>
+
+        <p class="hero-foot mono">TAP A PIECE, THEN A LIT SQUARE <i></i> DRAG TO ORBIT</p>
       </div>
 
       <div class="divisions-strip" id="divisionsStrip" aria-label="VIC divisions">
@@ -164,15 +164,15 @@
         <div class="card-copy">
           <span class="mono">THE VIC CARD</span>
           <h3>Two steps. One community.</h3>
-          <p>Apply for membership first. Then run the Chakkar to open community access.</p>
+          <p>Apply for membership first. Then win a game of checkers to open community access.</p>
           <button class="btn btn-line" id="cardUnlock" type="button">Start the unlock <span aria-hidden="true">→</span></button>
         </div>
         <figure class="card-preview">
           <img src="assets/vic.jpg" alt="VIC membership application and community card" loading="lazy" width="1536" height="864">
           <div class="card-lock">
             <span class="lock-glyph" aria-hidden="true"></span>
-            <span class="mono">COMMUNITY SIDE UNLOCKS AFTER THE CHAKKAR</span>
-            <button type="button" id="cardUnlockOverlay">Run the Chakkar →</button>
+            <span class="mono">COMMUNITY SIDE UNLOCKS AFTER THE MATCH</span>
+            <button type="button" id="cardUnlockOverlay">Play the match →</button>
           </div>
         </figure>
       </div>
@@ -210,15 +210,13 @@
 
       <!-- STEP 2 -->
       <div class="unlock-step" data-step="play" hidden>
-        <span class="mono step-kicker">STEP 02 / THE CHAKKAR</span>
-        <h2>Catch the pulse.</h2>
-        <p class="step-copy">Tap the Chakkar when the ring flashes. Four beats to open the community.</p>
-        <div class="mini-stage">
-          <canvas id="unlockCanvas" aria-label="Interactive 3D Chakkar rhythm challenge"></canvas>
-          <div class="pulse-readout mono" id="pulseReadout" aria-live="polite">LISTEN FOR THE PULSE</div>
+        <span class="mono step-kicker">STEP 02 / CHECKERS</span>
+        <h2>Win against Black.</h2>
+        <p class="step-copy">A quick match of 3D checkers. Tap one of your pieces, then a lit square.</p>
+        <div class="unlock-game">
+          <canvas id="unlockCanvas" aria-label="3D checkers match against Black"></canvas>
+          <div class="game-ui" id="unlockGameUI"></div>
         </div>
-        <div class="beat-dots" id="beatDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-        <p class="fineprint">Sound is optional — use the speaker control in the top bar. Missing a beat just starts the count again.</p>
         <button class="text-btn" id="backToConfirm" type="button">← Back to application step</button>
       </div>
 

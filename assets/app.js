@@ -2,22 +2,18 @@ import * as THREE from 'three';
 
 /* ------------------------------------------------------------------
    VIC — interaction layer
-   One shared clock, two hand-built WebGL objects, one clear flow.
+   Two-view site, 3D checkers, division orb, application-first access.
 ------------------------------------------------------------------ */
 
-const APPLY_URL = 'https://vic-official.pages.dev/apply';
-const COMMUNITY_URL = 'https://joinvicserver.pages.dev';
-const BEAT_MS = 600; // 100 BPM
 const GOLD = 0xf3bc17;
+const IVORY = 0xe9e2d2;
+const OBSIDIAN = 0x141414;
 
 const root = document.documentElement;
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ---------- persistent preferences ---------- */
-
 let reduced = localStorage.getItem('vic-motion') === 'reduced';
 if (!localStorage.getItem('vic-motion') && motionQuery.matches) reduced = true;
-
 let soundOn = localStorage.getItem('vic-sound') === 'on';
 
 const motionBtn = document.getElementById('motionToggle');
@@ -49,13 +45,10 @@ soundBtn.addEventListener('click', () => {
   soundOn = !soundOn;
   localStorage.setItem('vic-sound', soundOn ? 'on' : 'off');
   applySound();
-  if (soundOn) {
-    ensureAudio();
-    playTone(330, 0.09, 0.05, 'sine');
-  }
+  if (soundOn) playTone(392, 0.08, 0.04, 'sine');
 });
 
-/* ---------- tiny audio engine (never autoplays) ---------- */
+/* ---------- sound (only after the visitor turns it on) ---------- */
 
 let audio = null;
 function ensureAudio() {
@@ -85,296 +78,622 @@ function playTone(freq, duration, volume, type = 'sine', delay = 0) {
   osc.stop(t + duration + 0.02);
 }
 
-function playBeat() {
-  playTone(96, 0.15, 0.075, 'sine');
-  playTone(192, 0.045, 0.018, 'triangle');
-}
+const sound = {
+  move() { playTone(220, 0.07, 0.035, 'sine'); },
+  capture() { playTone(150, 0.13, 0.055, 'triangle'); },
+  win() { [261.6, 392, 523.3].forEach((f, i) => playTone(f, 0.42, 0.045, 'sine', i * 0.08)); },
+  lose() { playTone(180, 0.3, 0.035, 'sine'); }
+};
 
-function playHit(index) {
-  playTone(392 * Math.pow(1.122, index), 0.16, 0.05, 'sine');
-}
-
-function playComplete() {
-  [261.6, 392, 523.3].forEach((f, i) => playTone(f, 0.5, 0.045, 'sine', i * 0.07));
-}
-
-/* ---------- shared animation clock ---------- */
+/* ---------- one animation loop ---------- */
 
 const tickers = new Set();
-const beatListeners = new Set();
-const beatEpoch = performance.now();
-let lastBeatIndex = Math.floor(0);
 let lastFrame = performance.now();
-
 function frame(now) {
   const dt = Math.min((now - lastFrame) / 1000, 0.05);
   lastFrame = now;
-
-  const elapsed = now - beatEpoch;
-  const index = Math.floor(elapsed / BEAT_MS);
-  if (index !== lastBeatIndex) {
-    lastBeatIndex = index;
-    const lateness = elapsed - index * BEAT_MS;
-    beatListeners.forEach((fn) => fn(index, lateness, now));
-    if (soundOn) playBeat();
-  }
-
-  tickers.forEach((fn) => fn(dt, now, elapsed));
+  tickers.forEach((fn) => fn(dt, now));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-/* ---------- chakkar: the signature object ---------- */
+/* ---------- checkers rules ---------- */
 
-function createChakkar(canvas, options = {}) {
+const idx = (r, c) => r * 8 + c;
+const rowOf = (i) => Math.floor(i / 8);
+const colOf = (i) => i % 8;
+const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+const isOpponent = (piece, color) => piece !== 0 && Math.sign(piece) !== color;
+
+function directions(piece) {
+  const color = Math.sign(piece);
+  if (Math.abs(piece) === 2) return [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  return color === 1 ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]];
+}
+
+// All legal sequences for one piece. Captures are mandatory at the top level.
+function sequencesForPiece(board, from) {
+  const results = [];
+  const original = board[from];
+  const color = Math.sign(original);
+
+  function walk(currentBoard, position, path, captures) {
+    const r = rowOf(position);
+    const c = colOf(position);
+    const piece = currentBoard[position];
+    let extended = false;
+
+    for (const [dr, dc] of directions(piece)) {
+      const mr = r + dr, mc = c + dc;
+      const lr = r + dr * 2, lc = c + dc * 2;
+      if (!inside(lr, lc)) continue;
+      const mid = idx(mr, mc), land = idx(lr, lc);
+      if (!isOpponent(currentBoard[mid], color) || currentBoard[land] !== 0 || captures.includes(mid)) continue;
+
+      extended = true;
+      const nextBoard = currentBoard.slice();
+      nextBoard[position] = 0;
+      nextBoard[mid] = 0;
+      nextBoard[land] = piece;
+      walk(nextBoard, land, [...path, land], [...captures, mid]);
+    }
+
+    if (!extended) {
+      const finalBoard = currentBoard.slice();
+      if (Math.abs(piece) === 1 && ((piece > 0 && r === 0) || (piece < 0 && r === 7))) {
+        finalBoard[position] = piece > 0 ? 2 : -2;
+      }
+      results.push({ from, path, captures, board: finalBoard });
+    }
+  }
+
+  walk(board, from, [], []);
+  return results;
+}
+
+function legalMoves(board, color) {
+  const all = [];
+  for (let i = 0; i < 64; i++) {
+    if (Math.sign(board[i]) === color) all.push(...sequencesForPiece(board, i));
+  }
+  const captures = all.filter((m) => m.captures.length);
+  return captures.length ? captures : all;
+}
+
+function evaluateBoard(board) {
+  let score = 0;
+  for (let i = 0; i < 64; i++) {
+    const p = board[i];
+    if (!p) continue;
+    const r = rowOf(i);
+    const c = colOf(i);
+    const value = Math.abs(p) === 2 ? 2.2 : 1;
+    const advancement = p > 0 ? (7 - r) * 0.03 : r * 0.03;
+    const edge = c === 0 || c === 7 ? 0.08 : 0;
+    score += Math.sign(p) * (value + advancement + edge);
+  }
+  return score;
+}
+
+function searchMoves(board, color, depth, alpha, beta) {
+  if (depth === 0) return evaluateBoard(board);
+  const moves = legalMoves(board, color);
+  if (!moves.length) return color === 1 ? -100 : 100;
+
+  if (color === 1) {
+    let best = -Infinity;
+    for (const move of moves) {
+      best = Math.max(best, searchMoves(move.board, -1, depth - 1, alpha, beta));
+      alpha = Math.max(alpha, best);
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+
+  let best = Infinity;
+  for (const move of moves) {
+    best = Math.min(best, searchMoves(move.board, 1, depth - 1, alpha, beta));
+    beta = Math.min(beta, best);
+    if (beta <= alpha) break;
+  }
+  return best;
+}
+
+function chooseAiMove(board, level) {
+  const moves = legalMoves(board, -1);
+  if (!moves.length) return null;
+
+  if (level === 'casual') {
+    const ranked = moves.map((move) => ({
+      move,
+      score: move.captures.length * 6 + Math.random() * 4
+    })).sort((a, b) => b.score - a.score);
+    return Math.random() < 0.4 ? ranked[0].move : moves[Math.floor(Math.random() * moves.length)];
+  }
+
+  let bestScore = Infinity;
+  let best = moves[0];
+  for (const move of moves) {
+    const score = searchMoves(move.board, 1, 3, -Infinity, Infinity);
+    if (score < bestScore) {
+      bestScore = score;
+      best = move;
+    }
+  }
+  return best;
+}
+
+/* ---------- 3D checkers game ---------- */
+
+function createCheckersGame(canvas, panel, options = {}) {
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   } catch (err) {
     canvas.parentElement?.classList.add('no-webgl');
-    console.warn('WebGL unavailable — using static fallback.', err);
     return null;
   }
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.15;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  camera.position.set(0, 0, 8.6);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-
-  const key = new THREE.DirectionalLight(0xfff1cf, 2.5);
-  key.position.set(4, 6, 8);
+  const key = new THREE.DirectionalLight(0xfff2d6, 2.4);
+  key.position.set(4, 8, 6);
   scene.add(key);
-
-  const warm = new THREE.PointLight(GOLD, 20, 22);
-  warm.position.set(-5, -1.5, 5);
-  scene.add(warm);
-
-  const rim = new THREE.DirectionalLight(GOLD, 1.5);
-  rim.position.set(-3, 2, -6);
+  const rim = new THREE.DirectionalLight(GOLD, 1.2);
+  rim.position.set(-5, 3, -5);
   scene.add(rim);
+  const fill = new THREE.PointLight(GOLD, 9, 24);
+  fill.position.set(0, 6, 4);
+  scene.add(fill);
 
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: GOLD,
-    metalness: 0.92,
-    roughness: 0.26,
-    emissive: 0x3d2800,
-    emissiveIntensity: 0.18
+  const boardGroup = new THREE.Group();
+  scene.add(boardGroup);
+
+  const darkSquare = new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.25, roughness: 0.75 });
+  const lightSquare = new THREE.MeshStandardMaterial({ color: 0x332d1e, metalness: 0.35, roughness: 0.62 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.85, roughness: 0.3 });
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, metalness: 0.4, roughness: 0.8 });
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.34, 8.6), baseMat);
+  base.position.y = -0.25;
+  boardGroup.add(base);
+
+  [[0, -4.28, 8.7, 0.08], [0, 4.28, 8.7, 0.08]].forEach(([x, z, w, d]) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), frameMat);
+    bar.position.set(x, -0.02, z);
+    boardGroup.add(bar);
   });
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x8a8983, metalness: 0.86, roughness: 0.34 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x121212, metalness: 0.55, roughness: 0.68 });
-  const faintMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.7, roughness: 0.4, transparent: true, opacity: 0.4 });
-  const pulseMat = new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0, side: THREE.DoubleSide });
+  [[-4.28, 0, 0.08, 8.7], [4.28, 0, 0.08, 8.7]].forEach(([x, z, w, d]) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), frameMat);
+    bar.position.set(x, -0.02, z);
+    boardGroup.add(bar);
+  });
 
-  const rig = new THREE.Group();
-  const frame = new THREE.Group();
-  const rotor = new THREE.Group();
-  const core = new THREE.Group();
-  rig.add(frame, rotor, core);
-  scene.add(rig);
-
-  // backing disc gives the mechanism real depth
-  const back = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), darkMat);
-  back.position.z = -0.3;
-  frame.add(back);
-
-  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.05, 14, 96), goldMat);
-  frame.add(outerRing);
-
-  const guardRing = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.008, 8, 96), faintMat);
-  frame.add(guardRing);
-
-  // four division markers sit on the outer frame
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const marker = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.19, 0.08), goldMat);
-    marker.position.set(Math.cos(a) * 1.46, Math.sin(a) * 1.46, 0.02);
-    marker.rotation.z = a - Math.PI / 2;
-    frame.add(marker);
+  const squareGeo = new THREE.BoxGeometry(0.96, 0.1, 0.96);
+  const squares = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const square = new THREE.Mesh(squareGeo, (r + c) % 2 === 1 ? lightSquare : darkSquare);
+      square.position.set(c - 3.5, 0, r - 3.5);
+      square.userData.square = idx(r, c);
+      boardGroup.add(square);
+      squares.push(square);
+    }
   }
 
-  // rotor blades — angled so light travels across them as it spins
-  const bladeGeo = new THREE.BoxGeometry(0.075, 0.62, 0.075);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const blade = new THREE.Mesh(bladeGeo, i % 4 === 0 ? steelMat : goldMat);
-    blade.position.set(Math.cos(a) * 1.13, Math.sin(a) * 1.13, 0.04);
-    blade.rotation.z = a - Math.PI / 2;
-    blade.rotation.y = 0.42;
-    rotor.add(blade);
-  }
+  const markerGeo = new THREE.RingGeometry(0.17, 0.29, 28);
+  const markerMat = new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+  const markerMeshes = [];
+  const selectRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.38, 0.46, 32),
+    new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+  );
+  selectRing.rotation.x = -Math.PI / 2;
+  selectRing.position.y = 0.075;
+  selectRing.visible = false;
+  boardGroup.add(selectRing);
 
-  const rotorRing = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.018, 8, 96), steelMat);
-  rotor.add(rotorRing);
+  const whiteMat = new THREE.MeshStandardMaterial({ color: IVORY, metalness: 0.2, roughness: 0.42 });
+  const blackMat = new THREE.MeshStandardMaterial({ color: OBSIDIAN, metalness: 0.55, roughness: 0.35 });
+  const capMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.9, roughness: 0.25 });
 
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.28, 0.045), goldMat);
-    spoke.position.set(Math.cos(a) * 0.83, Math.sin(a) * 0.83, 0.0);
-    spoke.rotation.z = a - Math.PI / 2;
-    rotor.add(spoke);
-  }
-
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.28, 6), goldMat);
-  hub.rotation.x = Math.PI / 2;
-  rotor.add(hub);
-
-  const hubCore = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.32, 12), darkMat);
-  hubCore.rotation.x = Math.PI / 2;
-  rotor.add(hubCore);
-
-  const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.115, 0), goldMat);
-  jewel.position.z = 0.06;
-  rotor.add(jewel);
-
-  // counter-rotating inner mechanism
-  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.028, 10, 72), goldMat);
-  core.add(innerRing);
-  const innerGuard = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.01, 8, 64), steelMat);
-  core.add(innerGuard);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), goldMat);
-    node.position.set(Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0.03);
-    core.add(node);
-  }
-
-  const beatRing = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.011, 8, 96), pulseMat);
-  rig.add(beatRing);
+  const pieceGeo = new THREE.CylinderGeometry(0.36, 0.39, 0.18, 32);
+  const capGeo = new THREE.TorusGeometry(0.25, 0.022, 8, 32);
+  const crownGeo = new THREE.CylinderGeometry(0.21, 0.25, 0.07, 24);
 
   const state = {
-    spin: options.idleSpin ?? 0.29,
-    idleSpin: options.idleSpin ?? 0.29,
-    tiltTargetX: 0,
-    tiltTargetY: 0,
-    tiltX: 0,
-    tiltY: 0,
-    impulse: 0,
-    dragging: false,
-    dragMoved: false,
-    dragAngle: 0,
-    dragTime: 0,
+    board: new Array(64).fill(0),
+    meshes: new Map(),
+    turn: 1,
+    phase: 'idle',
+    selected: -1,
+    legal: [],
+    level: 'casual',
     active: true,
-    completed: false,
-    pulseBoost: 0
+    animations: [],
+    aiTimer: 0,
+    azimuth: 0,
+    azimuthTarget: 0,
+    polar: 0.72,
+    polarTarget: 0.72,
+    radius: 12.5,
+    pointer: { down: false, moved: false, x: 0, y: 0, startX: 0, startY: 0 }
   };
+
+  function makePiece(value, square) {
+    const group = new THREE.Group();
+    const color = value > 0 ? whiteMat : blackMat;
+    const body = new THREE.Mesh(pieceGeo, color);
+    group.add(body);
+    const cap = new THREE.Mesh(capGeo, value > 0 ? blackMat : capMat);
+    cap.rotation.x = Math.PI / 2;
+    cap.position.y = 0.095;
+    group.add(cap);
+    const crown = new THREE.Mesh(crownGeo, capMat);
+    crown.position.y = 0.13;
+    crown.visible = Math.abs(value) === 2;
+    crown.userData.crown = true;
+    group.add(crown);
+    group.userData.square = square;
+    group.userData.value = value;
+    group.position.set(colOf(square) - 3.5, 0.14, rowOf(square) - 3.5);
+    group.traverse((child) => { child.userData.square = square; });
+    boardGroup.add(group);
+    return group;
+  }
+
+  function placePiece(square, value) {
+    if (!value) return;
+    state.meshes.set(square, makePiece(value, square));
+  }
+
+  function clearPieces() {
+    state.meshes.forEach((mesh) => boardGroup.remove(mesh));
+    state.meshes.clear();
+    state.animations.length = 0;
+  }
+
+  function resetBoard() {
+    clearPieces();
+    state.board = new Array(64).fill(0);
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if ((r + c) % 2 !== 1) continue;
+        const square = idx(r, c);
+        const value = r < 3 ? -1 : r > 4 ? 1 : 0;
+        state.board[square] = value;
+        placePiece(square, value);
+      }
+    }
+    state.turn = 1;
+    state.selected = -1;
+    state.legal = [];
+    state.aiTimer = 0;
+    selectRing.visible = false;
+    clearMarkers();
+  }
+
+  function clearMarkers() {
+    markerMeshes.forEach((mesh) => boardGroup.remove(mesh));
+    markerMeshes.length = 0;
+  }
+
+  function showLegal(moves) {
+    clearMarkers();
+    const targets = [...new Set(moves.map((move) => move.path[0]))];
+    targets.forEach((target) => {
+      const marker = new THREE.Mesh(markerGeo, markerMat);
+      marker.rotation.x = -Math.PI / 2;
+      marker.position.set(colOf(target) - 3.5, 0.08, rowOf(target) - 3.5);
+      marker.userData.target = target;
+      boardGroup.add(marker);
+      markerMeshes.push(marker);
+    });
+  }
+
+  function animateMove(move, onDone) {
+    const from = move.from;
+    const mesh = state.meshes.get(from);
+    state.meshes.delete(from);
+
+    move.captures.forEach((square) => {
+      const capturedMesh = state.meshes.get(square);
+      state.meshes.delete(square);
+      if (!capturedMesh) return;
+      state.animations.push({
+        mesh: capturedMesh,
+        from: capturedMesh.position.clone(),
+        to: capturedMesh.position.clone().add(new THREE.Vector3(0, 0.9, 0)),
+        duration: 0.28,
+        arc: 0,
+        fade: true,
+        onDone: () => boardGroup.remove(capturedMesh)
+      });
+    });
+
+    const points = move.path.map((square) => new THREE.Vector3(colOf(square) - 3.5, 0.14, rowOf(square) - 3.5));
+    let step = 0;
+
+    function nextStep() {
+      if (!mesh) { onDone(); return; }
+      if (step >= points.length) {
+        const finalSquare = move.path[move.path.length - 1];
+        mesh.userData.square = finalSquare;
+        mesh.traverse((child) => { child.userData.square = finalSquare; });
+        state.meshes.set(finalSquare, mesh);
+
+        const value = state.board[from];
+        const finalRow = rowOf(finalSquare);
+        const promoted = Math.abs(value) === 1 && ((value > 0 && finalRow === 0) || (value < 0 && finalRow === 7));
+        const crown = mesh.children.find((child) => child.userData.crown);
+        if (crown) crown.visible = Math.abs(value) === 2 || promoted;
+        onDone();
+        return;
+      }
+      state.animations.push({
+        mesh,
+        from: mesh.position.clone(),
+        to: points[step].clone(),
+        duration: reduced ? 0.02 : 0.34,
+        arc: reduced ? 0 : 0.42,
+        onDone: () => { step += 1; nextStep(); }
+      });
+    }
+    nextStep();
+  }
+
+  function finishTurn(move) {
+    state.board = move.board;
+    state.selected = -1;
+    state.legal = [];
+    selectRing.visible = false;
+    clearMarkers();
+
+    const next = -state.turn;
+    if (!legalMoves(state.board, next).length) {
+      state.phase = state.turn === 1 ? 'won' : 'lost';
+      renderStatus();
+      if (state.turn === 1) {
+        sound.win();
+        options.onWin?.();
+      } else {
+        sound.lose();
+        options.onLose?.();
+      }
+      return;
+    }
+
+    state.turn = next;
+    renderStatus();
+    if (state.turn === -1) {
+      state.phase = 'ai';
+      state.aiTimer = reduced ? 0.22 : 0.55;
+      renderStatus();
+    } else {
+      state.phase = 'player';
+      renderStatus();
+    }
+  }
+
+  function commit(move) {
+    state.phase = 'animating';
+    renderStatus();
+    sound.move();
+    if (move.captures.length) sound.capture();
+    animateMove(move, () => finishTurn(move));
+  }
+
+  /* ---------- interface ---------- */
+
+  panel.innerHTML = `
+    <div class="game-head">
+      <span class="game-title">Checkers</span>
+      <span class="game-turn mono" data-turn>READY</span>
+    </div>
+    <p class="game-copy">${options.copy || 'A quick match of 3D checkers. Tap a piece, then a lit square.'}</p>
+    <div class="difficulty" role="radiogroup" aria-label="Opponent difficulty">
+      <button type="button" role="radio" data-level="casual" aria-checked="true">Casual</button>
+      <button type="button" role="radio" data-level="standard" aria-checked="false">Standard</button>
+    </div>
+    <button class="btn btn-primary game-start" type="button">Play White</button>
+    <div class="game-live" data-live aria-live="polite"></div>
+    <button class="text-btn game-restart" type="button" hidden>New game</button>
+  `;
+
+  const turnEl = panel.querySelector('[data-turn]');
+  const liveEl = panel.querySelector('[data-live]');
+  const startBtn = panel.querySelector('.game-start');
+  const restartBtn = panel.querySelector('.game-restart');
+  const levelBtns = [...panel.querySelectorAll('.difficulty button')];
+
+  function renderStatus() {
+    const labels = {
+      idle: 'READY',
+      player: 'YOUR TURN',
+      ai: 'BLACK THINKING',
+      animating: 'MOVING',
+      won: 'YOU WON',
+      lost: 'BLACK WON'
+    };
+    turnEl.textContent = labels[state.phase];
+    panel.classList.toggle('is-playing', state.phase !== 'idle');
+    panel.classList.toggle('is-over', state.phase === 'won' || state.phase === 'lost');
+    restartBtn.hidden = state.phase === 'idle' || state.phase === 'ai' || state.phase === 'animating';
+    liveEl.textContent = state.phase === 'player'
+      ? 'Tap a piece to see its moves'
+      : state.phase === 'won' ? 'Well played.'
+      : state.phase === 'lost' ? 'Try again — casual is forgiving.'
+      : '';
+  }
+
+  function start() {
+    resetBoard();
+    state.phase = 'player';
+    renderStatus();
+  }
+
+  startBtn.addEventListener('click', start);
+  restartBtn.addEventListener('click', start);
+  levelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.level = btn.dataset.level;
+      levelBtns.forEach((other) => other.setAttribute('aria-checked', String(other === btn)));
+    });
+  });
+
+  /* ---------- input ---------- */
+
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+
+  function squareAt(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const pickables = squares.concat([...state.meshes.values()]);
+    const hits = raycaster.intersectObjects(pickables, true);
+    for (const hit of hits) {
+      const square = hit.object.userData.square;
+      if (typeof square === 'number') return square;
+    }
+    return -1;
+  }
+
+  canvas.addEventListener('pointerdown', (event) => {
+    state.pointer.down = true;
+    state.pointer.moved = false;
+    state.pointer.startX = event.clientX;
+    state.pointer.startY = event.clientY;
+    state.pointer.x = event.clientX;
+    state.pointer.y = event.clientY;
+    canvas.setPointerCapture?.(event.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (event) => {
+    if (!state.pointer.down) return;
+    const dx = event.clientX - state.pointer.x;
+    const dy = event.clientY - state.pointer.y;
+    if (Math.abs(event.clientX - state.pointer.startX) + Math.abs(event.clientY - state.pointer.startY) > 9) {
+      state.pointer.moved = true;
+    }
+    if (state.pointer.moved) {
+      state.azimuthTarget = THREE.MathUtils.clamp(state.azimuthTarget - dx * 0.006, -0.62, 0.62);
+      state.polarTarget = THREE.MathUtils.clamp(state.polarTarget + dy * 0.004, 0.36, 1.18);
+    }
+    state.pointer.x = event.clientX;
+    state.pointer.y = event.clientY;
+  });
+
+  canvas.addEventListener('pointerup', (event) => {
+    state.pointer.down = false;
+    if (state.pointer.moved || !state.active) return;
+    const square = squareAt(event);
+    if (square < 0 || state.phase !== 'player') return;
+
+    if (state.selected >= 0 && state.legal.some((move) => move.path[0] === square)) {
+      const optionsFromSquare = state.legal.filter((move) => move.path[0] === square);
+      const best = optionsFromSquare.sort((a, b) => b.captures.length - a.captures.length)[0];
+      commit(best);
+      return;
+    }
+
+    if (Math.sign(state.board[square]) === 1) {
+      state.selected = square;
+      state.legal = legalMoves(state.board, 1).filter((move) => move.from === square);
+      if (state.legal.length) {
+        selectRing.position.set(colOf(square) - 3.5, 0.075, rowOf(square) - 3.5);
+        selectRing.visible = true;
+        showLegal(state.legal);
+      } else {
+        selectRing.visible = false;
+        clearMarkers();
+      }
+      renderStatus();
+    } else {
+      state.selected = -1;
+      state.legal = [];
+      selectRing.visible = false;
+      clearMarkers();
+      renderStatus();
+    }
+  });
+
+  canvas.addEventListener('pointercancel', () => { state.pointer.down = false; });
+
+  window.addEventListener('keydown', (event) => {
+    if (!state.active) return;
+    if (event.key === 'ArrowLeft') state.azimuthTarget = THREE.MathUtils.clamp(state.azimuthTarget - 0.12, -0.62, 0.62);
+    if (event.key === 'ArrowRight') state.azimuthTarget = THREE.MathUtils.clamp(state.azimuthTarget + 0.12, -0.62, 0.62);
+    if (event.key === 'ArrowUp') state.polarTarget = THREE.MathUtils.clamp(state.polarTarget - 0.09, 0.36, 1.18);
+    if (event.key === 'ArrowDown') state.polarTarget = THREE.MathUtils.clamp(state.polarTarget + 0.09, 0.36, 1.18);
+  });
+
+  /* ---------- render ---------- */
 
   function resize() {
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    const compact = w < 620;
+    state.radius = compact ? 13.8 : (w / h < 0.85 ? 14.8 : 12.4);
+    if (compact && !state.compacted) {
+      state.polar = 0.95;
+      state.polarTarget = 0.95;
+      state.compacted = true;
+    }
     camera.updateProjectionMatrix();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
+  resetBoard();
+  renderStatus();
 
-  function pointerAngle(event) {
-    const rect = canvas.getBoundingClientRect();
-    return Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2));
-  }
-
-  canvas.addEventListener('pointerdown', (event) => {
-    if (!state.active) return;
-    state.dragging = true;
-    state.dragMoved = false;
-    state.dragAngle = pointerAngle(event);
-    state.dragTime = performance.now();
-    state.pulseBoost = 0;
-    canvas.setPointerCapture?.(event.pointerId);
-  });
-
-  canvas.addEventListener('pointermove', (event) => {
-    if (!state.active) return;
-    const rect = canvas.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-
-    if (state.dragging) {
-      const angle = pointerAngle(event);
-      let delta = angle - state.dragAngle;
-      while (delta > Math.PI) delta -= Math.PI * 2;
-      while (delta < -Math.PI) delta += Math.PI * 2;
-      const now = performance.now();
-      if (Math.abs(delta) > 0.002) {
-        state.dragMoved = true;
-        state.spin += delta * (reduced ? 1.6 : 4.4);
-        rotor.rotation.z += delta * 0.55;
-        state.impulse = Math.max(state.impulse, 0.35);
-      }
-      state.dragAngle = angle;
-      state.dragTime = now;
-    } else if (event.pointerType !== 'touch') {
-      state.tiltTargetX = nx;
-      state.tiltTargetY = ny;
-    }
-  });
-
-  function endDrag() {
-    if (!state.dragging) return;
-    state.dragging = false;
-    if (!state.dragMoved) pulse();
-  }
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('pointerleave', () => {
-    if (!state.dragging) {
-      state.tiltTargetX = 0;
-      state.tiltTargetY = 0;
-    }
-  });
-
-  function pulse() {
-    state.impulse = 1;
-    state.spin += reduced ? 0.2 : 1.35;
-    state.pulseBoost = 1;
-    if (options.onPulse) options.onPulse();
-  }
-
-  function onBeat() {
-    if (!state.active) return;
-    state.impulse = Math.max(state.impulse, reduced ? 0.35 : 0.85);
-    if (!state.dragging) state.spin += reduced ? 0.01 : 0.14;
-  }
-  beatListeners.add(onBeat);
-
-  function tick(dt) {
+  function tick(dt, now) {
     if (!state.active || canvas.offsetParent === null) return;
 
-    const ease = 1 - Math.exp(-dt * (reduced ? 6 : 2.4));
-    if (!state.dragging) state.spin += (state.idleSpin - state.spin) * ease;
+    state.azimuth += (state.azimuthTarget - state.azimuth) * (1 - Math.exp(-dt * 6));
+    state.polar += (state.polarTarget - state.polar) * (1 - Math.exp(-dt * 6));
+    camera.position.set(
+      Math.sin(state.azimuth) * Math.cos(state.polar) * state.radius,
+      Math.sin(state.polar) * state.radius,
+      Math.cos(state.azimuth) * Math.cos(state.polar) * state.radius
+    );
+    camera.lookAt(0, 0, 0);
 
-    state.tiltX += (state.tiltTargetX - state.tiltX) * (1 - Math.exp(-dt * 4));
-    state.tiltY += (state.tiltTargetY - state.tiltY) * (1 - Math.exp(-dt * 4));
-    state.impulse *= Math.exp(-dt * (reduced ? 8 : 4.6));
-    state.pulseBoost *= Math.exp(-dt * 5);
+    for (let i = state.animations.length - 1; i >= 0; i--) {
+      const anim = state.animations[i];
+      anim.elapsed = (anim.elapsed || 0) + dt;
+      const t = Math.min(anim.elapsed / anim.duration, 1);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      anim.mesh.position.lerpVectors(anim.from, anim.to, eased);
+      anim.mesh.position.y += Math.sin(t * Math.PI) * anim.arc;
+      if (anim.fade) anim.mesh.scale.setScalar(Math.max(0.01, 1 - eased));
+      if (t >= 1) {
+        state.animations.splice(i, 1);
+        anim.onDone?.();
+      }
+    }
 
-    frame.rotation.z += state.spin * dt * 0.35;
-    rotor.rotation.z += state.spin * dt;
-    core.rotation.z -= state.spin * dt * 0.7;
+    if (state.phase === 'ai') {
+      state.aiTimer -= dt;
+      if (state.aiTimer <= 0) {
+        const move = chooseAiMove(state.board, state.level);
+        if (move) commit(move);
+        else finishTurn({ board: state.board, from: 0, path: [], captures: [] });
+      }
+    }
 
-    rig.rotation.x = -0.17 - state.tiltY * 0.13;
-    rig.rotation.y = state.tiltX * 0.2;
-
-    const scale = 1 + state.impulse * 0.045;
-    beatRing.scale.setScalar(scale);
-    pulseMat.opacity = state.impulse * 0.32;
-    goldMat.emissiveIntensity = 0.16 + state.impulse * 0.3 + state.pulseBoost * 0.22;
-
-    if (state.completed) {
-      rotor.rotation.z += dt * 0.55;
-      core.rotation.z -= dt * 0.4;
+    if (!reduced && state.phase === 'player' && state.selected < 0) {
+      selectRing.material.opacity = 0.6 + Math.sin(now * 0.004) * 0.25;
     }
 
     renderer.render(scene, camera);
@@ -382,18 +701,10 @@ function createChakkar(canvas, options = {}) {
   tickers.add(tick);
 
   return {
-    pulse,
+    start,
     setActive(value) { state.active = value; },
-    setCompleted(value) {
-      state.completed = value;
-      if (value) {
-        state.idleSpin = 0.5;
-        state.impulse = 1;
-      }
-    },
     dispose() {
       tickers.delete(tick);
-      beatListeners.delete(onBeat);
       observer.disconnect();
       renderer.dispose();
     }
@@ -470,16 +781,8 @@ function createOrb(canvas) {
   });
 
   const state = {
-    active: true,
-    dragging: false,
-    lastX: 0,
-    lastY: 0,
-    yaw: 0.3,
-    pitch: -0.15,
-    yawTarget: 0.3,
-    pitchTarget: -0.15,
-    focus: -1,
-    pulse: 0
+    active: true, dragging: false, lastX: 0, lastY: 0,
+    yaw: 0.3, pitch: -0.15, yawTarget: 0.3, pitchTarget: -0.15, focus: -1, pulse: 0
   };
 
   function resize() {
@@ -510,10 +813,6 @@ function createOrb(canvas) {
   canvas.addEventListener('pointerup', stop);
   canvas.addEventListener('pointercancel', stop);
 
-  beatListeners.add(() => {
-    if (state.active) state.pulse = Math.max(state.pulse, 0.55);
-  });
-
   function tick(dt) {
     if (!state.active || canvas.offsetParent === null) return;
     const ease = 1 - Math.exp(-dt * 4);
@@ -528,8 +827,7 @@ function createOrb(canvas) {
 
     nodes.forEach((node, i) => {
       const active = i === state.focus;
-      const s = active ? 1.35 + state.pulse * 0.25 : 1;
-      node.scale.setScalar(s);
+      node.scale.setScalar(active ? 1.35 + state.pulse * 0.25 : 1);
       node.material.emissiveIntensity = active ? 0.7 + state.pulse * 0.4 : 0.08 + state.pulse * 0.12;
       rings[i].material.opacity = active ? 0.75 : 0.22;
       if (active) node.parent.rotation.z += dt * 0.45;
@@ -547,17 +845,13 @@ function createOrb(canvas) {
       state.pitchTarget = tilts[index] * 0.4 - 0.1;
     },
     setActive(value) { state.active = value; },
-    dispose() {
-      tickers.delete(tick);
-      observer.disconnect();
-      renderer.dispose();
-    }
+    dispose() { tickers.delete(tick); observer.disconnect(); renderer.dispose(); }
   };
 }
 
 /* ---------- instantiate ---------- */
 
-const heroChakkar = createChakkar(document.getElementById('chakkarCanvas'));
+const heroGame = createCheckersGame(document.getElementById('gameCanvas'), document.getElementById('heroGameUI'));
 const orb = createOrb(document.getElementById('orbCanvas'));
 
 /* ---------- navigation ---------- */
@@ -579,10 +873,7 @@ function showView(name, updateHash = true) {
     else link.removeAttribute('aria-current');
   });
 
-  if (updateHash && location.hash !== `#${name}`) {
-    history.pushState({ view: name }, '', `#${name}`);
-  }
-
+  if (updateHash && location.hash !== `#${name}`) history.pushState({ view: name }, '', `#${name}`);
   window.scrollTo(0, 0);
   root.style.setProperty('--scroll', '0');
 
@@ -592,38 +883,22 @@ function showView(name, updateHash = true) {
     el.style.animation = '';
   });
 
-  heroChakkar?.setActive(name === 'home');
+  heroGame?.setActive(name === 'home');
   orb?.setActive(name === 'about');
 }
 
 navLinks.forEach((link) => {
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    showView(link.dataset.nav);
-  });
+  link.addEventListener('click', (event) => { event.preventDefault(); showView(link.dataset.nav); });
 });
-
-document.querySelectorAll('[data-nav]').forEach((el) => {
-  if (el.classList.contains('nav-link')) return;
-  el.addEventListener('click', (event) => {
-    event.preventDefault();
-    showView(el.dataset.nav);
-  });
+document.querySelectorAll('[data-nav]:not(.nav-link)').forEach((el) => {
+  el.addEventListener('click', (event) => { event.preventDefault(); showView(el.dataset.nav); });
 });
-
-window.addEventListener('popstate', () => {
-  showView(location.hash === '#about' ? 'about' : 'home', false);
-});
+window.addEventListener('popstate', () => showView(location.hash === '#about' ? 'about' : 'home', false));
 window.addEventListener('hashchange', () => {
   const target = location.hash === '#about' ? 'about' : 'home';
-  if (!views.find((v) => v.id === target && v.classList.contains('is-active'))) {
-    showView(target, false);
-  }
+  if (!views.find((v) => v.id === target && v.classList.contains('is-active'))) showView(target, false);
 });
-
 showView(location.hash === '#about' ? 'about' : 'home', false);
-
-/* ---------- scroll parallax ---------- */
 
 window.addEventListener('scroll', () => {
   root.style.setProperty('--scroll', String(Math.min(window.scrollY / window.innerHeight, 1.6)));
@@ -643,12 +918,8 @@ function focusDivision(code) {
 }
 
 document.querySelectorAll('.strip-item').forEach((item) => {
-  item.addEventListener('click', () => {
-    showView('about');
-    focusDivision(item.dataset.division);
-  });
+  item.addEventListener('click', () => { showView('about'); focusDivision(item.dataset.division); });
 });
-
 document.querySelectorAll('.division-row').forEach((row) => {
   row.addEventListener('click', () => focusDivision(row.dataset.division));
 });
@@ -664,124 +935,67 @@ const confirmApplied = document.getElementById('confirmApplied');
 const backToConfirm = document.getElementById('backToConfirm');
 const cardUnlock = document.getElementById('cardUnlock');
 const cardUnlockOverlay = document.getElementById('cardUnlockOverlay');
-const pulseReadout = document.getElementById('pulseReadout');
-const beatDots = [...document.querySelectorAll('#beatDots span')];
 
-let unlockChakkar = null;
+let unlockGame = null;
 let currentStep = 'confirm';
-let hits = 0;
-let lastHitBeat = -1;
 let lastFocused = null;
 
 function markApplied() {
   sessionStorage.setItem('vic-applied-intent', '1');
   applyNote.hidden = false;
 }
-
 applyBtn.addEventListener('click', markApplied);
 modalApplyBtn.addEventListener('click', markApplied);
 
-function setDots(count) {
-  beatDots.forEach((dot, i) => dot.classList.toggle('on', i < count));
-}
-
 function showStep(step) {
   currentStep = step;
-  document.querySelectorAll('.unlock-step').forEach((el) => {
-    el.hidden = el.dataset.step !== step;
-  });
-  unlockChakkar?.setActive(step === 'play');
-  if (step === 'play') {
-    hits = 0;
-    lastHitBeat = -1;
-    setDots(0);
-    pulseReadout.textContent = 'TAP ON THE FLASH';
-    pulseReadout.classList.remove('is-good');
-  }
+  document.querySelectorAll('.unlock-step').forEach((el) => { el.hidden = el.dataset.step !== step; });
+  unlockGame?.setActive(step === 'play');
 }
 
 function openUnlock() {
   lastFocused = document.activeElement;
   unlockEl.hidden = false;
   document.body.classList.add('modal-open');
-
-  if (!unlockChakkar) unlockChakkar = createChakkar(document.getElementById('unlockCanvas'), { idleSpin: 0.24 });
-
-  const unlocked = sessionStorage.getItem('vic-unlocked') === '1';
-  showStep(unlocked ? 'done' : 'confirm');
+  heroGame?.setActive(false);
+  if (!unlockGame) {
+    unlockGame = createCheckersGame(
+      document.getElementById('unlockCanvas'),
+      document.getElementById('unlockGameUI'),
+      {
+        copy: 'Win a match against Black to open VIC community access.',
+        onWin: completeUnlock
+      }
+    );
+  }
+  showStep(sessionStorage.getItem('vic-unlocked') === '1' ? 'done' : 'confirm');
   document.querySelector('.unlock-close').focus();
 }
 
 function closeUnlock() {
   unlockEl.hidden = true;
   document.body.classList.remove('modal-open');
-  unlockChakkar?.setActive(false);
+  unlockGame?.setActive(false);
+  heroGame?.setActive(document.getElementById('home').classList.contains('is-active'));
   lastFocused?.focus?.();
 }
 
 [unlockEntry, cardUnlock, cardUnlockOverlay].forEach((btn) => btn.addEventListener('click', openUnlock));
 document.querySelectorAll('[data-close-unlock]').forEach((el) => el.addEventListener('click', closeUnlock));
-
-document.addEventListener('keydown', (event) => {
-  if (unlockEl.hidden) return;
-  if (event.key === 'Escape') closeUnlock();
-  if (currentStep === 'play' && (event.key === ' ' || event.key === 'Enter')) {
-    if (event.target.tagName !== 'BUTTON' && event.target.tagName !== 'A') {
-      event.preventDefault();
-      registerTap();
-    }
-  }
-});
+document.addEventListener('keydown', (event) => { if (!unlockEl.hidden && event.key === 'Escape') closeUnlock(); });
 
 confirmApplied.addEventListener('click', () => {
   sessionStorage.setItem('vic-applicant-confirmed', '1');
   showStep('play');
-  unlockChakkar?.pulse();
 });
-
 backToConfirm.addEventListener('click', () => showStep('confirm'));
-
-function registerTap() {
-  if (currentStep !== 'play') return;
-  unlockChakkar?.pulse();
-  playHit(hits);
-
-  const now = performance.now();
-  const beats = (now - beatEpoch) / BEAT_MS;
-  const nearest = Math.round(beats);
-  const offset = Math.abs(now - (beatEpoch + nearest * BEAT_MS));
-
-  if (offset > 210) {
-    hits = 0;
-    lastHitBeat = -1;
-    setDots(0);
-    pulseReadout.textContent = 'OFF BEAT — AGAIN';
-    pulseReadout.classList.remove('is-good');
-    return;
-  }
-  if (nearest === lastHitBeat) return;
-
-  lastHitBeat = nearest;
-  hits += 1;
-  setDots(hits);
-  pulseReadout.textContent = `IN TIME — ${hits} / 4`;
-  pulseReadout.classList.add('is-good');
-
-  if (hits >= 4) completeUnlock();
-}
-
-document.getElementById('unlockCanvas').addEventListener('pointerdown', registerTap);
 
 function completeUnlock() {
   currentStep = 'transition';
-  unlockChakkar?.setCompleted(true);
-  playComplete();
-  pulseReadout.textContent = 'CHAKKAR ALIGNED';
-  setDots(4);
-
+  sound.win();
   setTimeout(() => {
     sessionStorage.setItem('vic-unlocked', '1');
     unlockEntry.innerHTML = 'Already applied? <span>Community access ready</span>';
     showStep('done');
-  }, reduced ? 350 : 1150);
+  }, reduced ? 350 : 1200);
 }
