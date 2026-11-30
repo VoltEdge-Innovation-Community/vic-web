@@ -37,6 +37,7 @@ showView(location.hash === '#about' ? 'about' : 'home', false);
 /* device-time timeline */
 
 const clockEl = document.getElementById('clock');
+const timezoneEl = document.getElementById('timezone');
 const markerEl = document.getElementById('timeMarker');
 
 function updateClock() {
@@ -48,6 +49,16 @@ function updateClock() {
   clockEl.textContent = `${hour12}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${ampm}`;
   const seconds = hours * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
   markerEl.style.left = `${(seconds / 86400) * 100}%`;
+
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  let timeZoneName = timeZone;
+  try {
+    timeZoneName = Intl.DateTimeFormat('en-IN', { timeZoneName: 'short' }).formatToParts(now)
+      .find((part) => part.type === 'timeZoneName')?.value || timeZone;
+  } catch (err) {
+    timeZoneName = timeZone;
+  }
+  timezoneEl.textContent = timeZoneName || timeZone || '—';
 }
 updateClock();
 setInterval(updateClock, 1000);
