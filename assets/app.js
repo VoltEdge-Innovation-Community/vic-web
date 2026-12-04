@@ -85,9 +85,9 @@ function closeCommunity() {
 document.querySelectorAll('[data-close-community]').forEach((el) => el.addEventListener('click', closeCommunity));
 openDiscord?.addEventListener('click', closeCommunity);
 
-/* joining guide: shown by How to join */
+/* joining guide: shown by Become a member */
 
-const howToJoin = document.getElementById('howToJoin');
+const becomeMember = document.getElementById('becomeMember');
 const joinGuide = document.getElementById('joinGuide');
 const openApplication = document.getElementById('openApplication');
 const openDiscordGuide = document.getElementById('openDiscordGuide');
@@ -106,7 +106,7 @@ function closeGuide() {
   lastGuideFocus?.focus?.();
 }
 
-howToJoin?.addEventListener('click', openGuide);
+becomeMember?.addEventListener('click', openGuide);
 document.querySelectorAll('[data-close-guide]').forEach((el) => el.addEventListener('click', closeGuide));
 openApplication?.addEventListener('click', closeGuide);
 openDiscordGuide?.addEventListener('click', () => {

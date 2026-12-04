@@ -20,7 +20,7 @@ A simple two-section site: **Home** and **About**.
 ## Interactive elements
 
 - **Home / About** navigation. Browser back and forward work.
-- **How to join** opens the guide with the membership steps, the VIC member code flow, Discord verification, division approval, and the direct public-community option.
+- **Become a member** opens the guide with the membership steps, the VIC member code flow, Discord verification, division approval, and the direct public-community option.
 - **Open application** in the guide opens the official application page in a new tab; there is no separate Apply button.
 - **Join our community** opens a short confirmation; **Open Discord** then opens `https://joinvicserver.pages.dev` in a new tab. No application page.
 - **LinkedIn** opens `https://www.linkedin.com/company/voltedgeic/` in a new tab.
@@ -38,7 +38,7 @@ A simple two-section site: **Home** and **About**.
 
 ## Joining guide
 
-The guide shown by **How to join** and **Apply for membership** covers: application form, application number, approval email with VIC member code, Discord Start application channel, details and member code, email verification code, division approval and unlocked channels. It also notes that the public community can be joined directly without membership.
+The guide shown by **Become a member** covers: application form, application number, approval email with VIC member code, Discord Start application channel, details and member code, email verification code, division approval and unlocked channels. It also notes that the public community can be joined directly without membership.
 
 ## Community
 
