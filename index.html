@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261201-7">
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-9">
 </head>
 <body>
   <header class="topbar">
@@ -82,8 +82,7 @@
         </div>
         <div class="community-actions">
           <button class="btn btn-secondary small-btn" id="howToJoin" type="button">How to join</button>
-          <button class="btn btn-secondary small-btn" id="applyMembership" type="button">Apply for membership</button>
-          <button class="btn btn-primary community-btn" id="joinCommunity" type="button">Join our community</button>
+          <button class="btn btn-primary small-btn" id="joinCommunity" type="button">Join our community</button>
         </div>
       </section>
     </section>
@@ -129,7 +128,9 @@
   <div class="community-confirm" id="communityConfirm" hidden>
     <div class="confirm-backdrop" data-close-community></div>
     <div class="confirm-panel" role="dialog" aria-modal="true" aria-labelledby="communityConfirmTitle">
-      <button class="confirm-close" type="button" data-close-community aria-label="Close">×</button>
+      <button class="confirm-close" type="button" data-close-community aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
       <span class="mono">Community</span>
       <h2 id="communityConfirmTitle">Open Discord?</h2>
       <p>You’re about to open the VIC Discord community. Membership decisions remain with VIC.</p>
@@ -140,7 +141,9 @@
   <div class="guide-modal" id="joinGuide" hidden>
     <div class="confirm-backdrop" data-close-guide></div>
     <div class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-      <button class="confirm-close" type="button" data-close-guide aria-label="Close">×</button>
+      <button class="confirm-close" type="button" data-close-guide aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
       <span class="mono step-kicker">How to join</span>
       <h2 id="guideTitle">Membership and community access</h2>
       <p class="guide-lead">Follow these steps to join VIC as a member.</p>
@@ -165,6 +168,6 @@
     </div>
   </div>
 
-  <script type="module" src="assets/app.js?v=20261201-8"></script>
+  <script type="module" src="assets/app.js?v=20261201-9"></script>
 </body>
 </html>
