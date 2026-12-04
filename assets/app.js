@@ -85,3 +85,26 @@ function closeCommunity() {
 document.querySelectorAll('[data-close-community]').forEach((el) => el.addEventListener('click', closeCommunity));
 openDiscord?.addEventListener('click', closeCommunity);
 document.addEventListener('keydown', (event) => { if (!communityConfirm.hidden && event.key === 'Escape') closeCommunity(); });
+
+/* application: confirm before opening the official application page */
+
+const applyMembership = document.getElementById('applyMembership');
+const applyConfirm = document.getElementById('applyConfirm');
+const openApplication = document.getElementById('openApplication');
+let lastApplyFocus = null;
+
+applyMembership?.addEventListener('click', () => {
+  lastApplyFocus = document.activeElement;
+  applyConfirm.hidden = false;
+  document.body.classList.add('modal-open');
+  document.querySelector('#applyConfirm .confirm-close')?.focus();
+});
+
+function closeApply() {
+  applyConfirm.hidden = true;
+  document.body.classList.remove('modal-open');
+  lastApplyFocus?.focus?.();
+}
+document.querySelectorAll('[data-close-apply]').forEach((el) => el.addEventListener('click', closeApply));
+openApplication?.addEventListener('click', closeApply);
+document.addEventListener('keydown', (event) => { if (!applyConfirm.hidden && event.key === 'Escape') closeApply(); });

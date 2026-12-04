@@ -20,6 +20,8 @@ A simple two-section site: **Home** and **About**.
 ## Interactive elements
 
 - **Home / About** navigation. Browser back and forward work.
+- **How to join** goes to About VIC.
+- **Apply for membership** opens a short confirmation; **Open application** then opens the official application page in a new tab.
 - **Join our community** opens a short confirmation; **Open Discord** then opens `https://joinvicserver.pages.dev` in a new tab. No application page.
 - **LinkedIn** opens `https://www.linkedin.com/company/voltedgeic/` in a new tab.
 - The live timeline needs no input; it reads the device time.

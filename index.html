@@ -80,7 +80,11 @@
           <h2 id="community-title">Join the community</h2>
           <p>Connect with VIC on Discord.</p>
         </div>
-        <button class="btn btn-primary community-btn" id="joinCommunity" type="button">Join our community</button>
+        <div class="community-actions">
+          <button class="btn btn-secondary small-btn" id="howToJoin" type="button" data-nav="about">How to join</button>
+          <button class="btn btn-secondary small-btn" id="applyMembership" type="button">Apply for membership</button>
+          <button class="btn btn-primary community-btn" id="joinCommunity" type="button">Join our community</button>
+        </div>
       </section>
     </section>
 
@@ -133,6 +137,17 @@
     </div>
   </div>
 
-  <script type="module" src="assets/app.js?v=20261201-4"></script>
+  <div class="community-confirm" id="applyConfirm" hidden>
+    <div class="confirm-backdrop" data-close-apply></div>
+    <div class="confirm-panel" role="dialog" aria-modal="true" aria-labelledby="applyConfirmTitle">
+      <button class="confirm-close" type="button" data-close-apply aria-label="Close">×</button>
+      <span class="mono">Application</span>
+      <h2 id="applyConfirmTitle">Open application?</h2>
+      <p>You’re about to open the official VIC application page.</p>
+      <a class="btn btn-primary" id="openApplication" href="https://vic-official.pages.dev" target="_blank" rel="noopener noreferrer">Open application</a>
+    </div>
+  </div>
+
+  <script type="module" src="assets/app.js?v=20261201-6"></script>
 </body>
 </html>
