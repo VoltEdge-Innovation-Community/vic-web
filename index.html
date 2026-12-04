@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261201-5">
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-7">
 </head>
 <body>
   <header class="topbar">
@@ -81,7 +81,7 @@
           <p>Connect with VIC on Discord.</p>
         </div>
         <div class="community-actions">
-          <button class="btn btn-secondary small-btn" id="howToJoin" type="button" data-nav="about">How to join</button>
+          <button class="btn btn-secondary small-btn" id="howToJoin" type="button">How to join</button>
           <button class="btn btn-secondary small-btn" id="applyMembership" type="button">Apply for membership</button>
           <button class="btn btn-primary community-btn" id="joinCommunity" type="button">Join our community</button>
         </div>
@@ -137,17 +137,34 @@
     </div>
   </div>
 
-  <div class="community-confirm" id="applyConfirm" hidden>
-    <div class="confirm-backdrop" data-close-apply></div>
-    <div class="confirm-panel" role="dialog" aria-modal="true" aria-labelledby="applyConfirmTitle">
-      <button class="confirm-close" type="button" data-close-apply aria-label="Close">×</button>
-      <span class="mono">Application</span>
-      <h2 id="applyConfirmTitle">Open application?</h2>
-      <p>You’re about to open the official VIC application page.</p>
-      <a class="btn btn-primary" id="openApplication" href="https://vic-official.pages.dev" target="_blank" rel="noopener noreferrer">Open application</a>
+  <div class="guide-modal" id="joinGuide" hidden>
+    <div class="confirm-backdrop" data-close-guide></div>
+    <div class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <button class="confirm-close" type="button" data-close-guide aria-label="Close">×</button>
+      <span class="mono step-kicker">How to join</span>
+      <h2 id="guideTitle">Membership and community access</h2>
+      <p class="guide-lead">Follow these steps to join VIC as a member.</p>
+
+      <ol class="guide-steps">
+        <li><span>01</span><p>Apply for membership and fill in the application form.</p></li>
+        <li><span>02</span><p>You will receive an application number.</p></li>
+        <li><span>03</span><p>After approval, you will get an approval email with your VIC member code.</p></li>
+        <li><span>04</span><p>Open the community server.</p></li>
+        <li><span>05</span><p>In Discord, open the Start application channel.</p></li>
+        <li><span>06</span><p>Click the Start application button.</p></li>
+        <li><span>07</span><p>Fill in your details and your VIC member code.</p></li>
+        <li><span>08</span><p>Verify your email. The verification code will be sent to you by email.</p></li>
+        <li><span>09</span><p>After verification, the Discord team approves your division and unlocks its category and channels.</p></li>
+      </ol>
+
+      <p class="guide-note">Want the public community only? You can join directly without membership.</p>
+      <div class="guide-actions">
+        <a class="btn btn-primary" id="openApplication" href="https://vic-official.pages.dev" target="_blank" rel="noopener noreferrer">Open application</a>
+        <button class="btn btn-secondary" id="openDiscordGuide" type="button">Open Discord</button>
+      </div>
     </div>
   </div>
 
-  <script type="module" src="assets/app.js?v=20261201-6"></script>
+  <script type="module" src="assets/app.js?v=20261201-8"></script>
 </body>
 </html>

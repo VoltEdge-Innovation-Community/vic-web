@@ -84,27 +84,42 @@ function closeCommunity() {
 }
 document.querySelectorAll('[data-close-community]').forEach((el) => el.addEventListener('click', closeCommunity));
 openDiscord?.addEventListener('click', closeCommunity);
-document.addEventListener('keydown', (event) => { if (!communityConfirm.hidden && event.key === 'Escape') closeCommunity(); });
 
-/* application: confirm before opening the official application page */
+/* joining guide: shown by How to join and Apply for membership */
 
+const howToJoin = document.getElementById('howToJoin');
 const applyMembership = document.getElementById('applyMembership');
-const applyConfirm = document.getElementById('applyConfirm');
+const joinGuide = document.getElementById('joinGuide');
 const openApplication = document.getElementById('openApplication');
-let lastApplyFocus = null;
+const openDiscordGuide = document.getElementById('openDiscordGuide');
+let lastGuideFocus = null;
 
-applyMembership?.addEventListener('click', () => {
-  lastApplyFocus = document.activeElement;
-  applyConfirm.hidden = false;
+function openGuide() {
+  lastGuideFocus = document.activeElement;
+  joinGuide.hidden = false;
   document.body.classList.add('modal-open');
-  document.querySelector('#applyConfirm .confirm-close')?.focus();
+  joinGuide.querySelector('.confirm-close')?.focus();
+}
+
+function closeGuide() {
+  joinGuide.hidden = true;
+  document.body.classList.remove('modal-open');
+  lastGuideFocus?.focus?.();
+}
+
+[howToJoin, applyMembership].forEach((button) => button?.addEventListener('click', openGuide));
+document.querySelectorAll('[data-close-guide]').forEach((el) => el.addEventListener('click', closeGuide));
+openApplication?.addEventListener('click', closeGuide);
+openDiscordGuide?.addEventListener('click', () => {
+  lastCommunityFocus = lastGuideFocus;
+  joinGuide.hidden = true;
+  communityConfirm.hidden = false;
+  document.body.classList.add('modal-open');
+  communityConfirm.querySelector('.confirm-close')?.focus();
 });
 
-function closeApply() {
-  applyConfirm.hidden = true;
-  document.body.classList.remove('modal-open');
-  lastApplyFocus?.focus?.();
-}
-document.querySelectorAll('[data-close-apply]').forEach((el) => el.addEventListener('click', closeApply));
-openApplication?.addEventListener('click', closeApply);
-document.addEventListener('keydown', (event) => { if (!applyConfirm.hidden && event.key === 'Escape') closeApply(); });
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (!joinGuide.hidden) closeGuide();
+  else if (!communityConfirm.hidden) closeCommunity();
+});

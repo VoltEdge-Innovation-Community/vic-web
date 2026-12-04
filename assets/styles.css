@@ -19,7 +19,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg); scroll-behavior: smooth; scrollbar-width: none; -webkit-text-size-adjust: 100%; }
-html::-webkit-scrollbar, body::-webkit-scrollbar, .unlock-panel::-webkit-scrollbar { display: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, .unlock-panel::-webkit-scrollbar, .confirm-panel::-webkit-scrollbar, .guide-panel::-webkit-scrollbar { display: none; }
+.confirm-panel, .guide-panel { scrollbar-width: none; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.6; overflow-x: hidden; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 a { color: inherit; text-decoration: none; -webkit-user-select: none; user-select: none; }
@@ -85,7 +86,7 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 .community-copy { min-width: 0; }
 .community-copy h2 { margin-bottom: 12px; }
 .community-copy p { color: var(--secondary); font-size: 14px; margin-bottom: 0; }
-.community-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; justify-self: end; }
+.community-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; justify-self: end; min-width: 0; }
 .community-btn { justify-self: end; margin: 0; }
 .small-btn { min-height: 40px; padding: 0 12px; font-size: 12px; }
 .section-copy { color: var(--secondary); font-size: 14px; margin-bottom: 24px; }
@@ -141,6 +142,21 @@ h2 { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 24px; }
 .confirm-panel p { color: var(--secondary); font-size: 14px; margin-bottom: 24px; }
 .confirm-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: var(--secondary); font-size: 20px; line-height: 1; cursor: pointer; }
 .confirm-close:hover { color: var(--accent); }
+
+/* joining guide */
+.guide-modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; }
+.guide-modal[hidden] { display: none; }
+.guide-panel { position: relative; width: min(620px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 32px; background: var(--surface); border: 1px solid var(--hairline-strong); border-radius: 16px; }
+.guide-panel h2 { font-size: 28px; margin: 0 0 8px; }
+.guide-lead { color: var(--secondary); font-size: 14px; margin-bottom: 24px; }
+.guide-steps { list-style: none; margin: 0 0 24px; padding: 0; border-top: 1px solid var(--hairline); }
+.guide-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+.guide-steps li > span { color: var(--muted); font-family: var(--mono); font-size: 12px; line-height: 22px; }
+.guide-steps li p { margin: 0; color: var(--text); font-size: 14px; line-height: 22px; }
+.guide-note { color: var(--secondary); font-size: 13px; margin-bottom: 20px; }
+.guide-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.guide-actions .btn { width: 100%; }
+
 body.modal-open { overflow: hidden; }
 
 @media (max-width: 639px) {
@@ -157,14 +173,19 @@ body.modal-open { overflow: hidden; }
   .about-divisions, .about-body { padding-bottom: 48px; }
   /* stack only on small phones; keep button on right on iPad/desktop */
   .community { grid-template-columns: 1fr; gap: 24px; padding-top: 40px; padding-bottom: 72px; }
-  .community-actions { justify-content: flex-start; justify-self: start; }
-  .community-btn { justify-self: start; }
+  .community-actions { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; justify-content: stretch; justify-self: stretch; }
+  .community-actions .btn { width: 100%; }
+  .community-btn { justify-self: stretch; }
   .division-row { grid-template-columns: 28px 48px minmax(0, 1fr); gap: 12px; }
   .footer { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-left: 16px; padding-right: 16px; padding-bottom: 32px; }
   .footer-copy { min-width: 0; gap: 4px; }
   .footer-tagline { display: block; }
   .copyright { white-space: nowrap; font-size: 12px; }
   .linkedin { min-width: 0; width: auto; gap: 8px; padding: 10px 12px; font-size: 13px; }
+  .guide-modal, .community-confirm { padding: 16px; }
+  .guide-panel, .confirm-panel { max-height: calc(100vh - 32px); padding: 24px 20px; }
+  .guide-steps li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .guide-actions { grid-template-columns: 1fr; }
   .unlock { padding: 16px; }
   .unlock-panel { max-height: calc(100vh - 32px); padding: 24px 20px; }
 }
