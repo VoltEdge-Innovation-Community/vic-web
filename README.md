@@ -21,7 +21,7 @@ A simple two-section site: **Home** and **About**.
 
 - **Home / About** navigation. Browser back and forward work.
 - **Become a member** opens the guide with the membership steps, the VIC member code flow, Discord verification, division approval, and the direct public-community option.
-- **Open application** in the guide opens the official application page in a new tab; there is no separate Apply button.
+- **Open application** in the guide opens the official application page (`https://vicform.pages.dev/`) in a new tab; there is no separate Apply button.
 - **Join our community** opens a short confirmation; **Open Discord** then opens `https://joinvicserver.pages.dev` in a new tab. No application page.
 - **LinkedIn** opens `https://www.linkedin.com/company/voltedgeic/` in a new tab.
 - The live timeline needs no input; it reads the device time.
